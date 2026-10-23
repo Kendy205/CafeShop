@@ -6,10 +6,14 @@ import {
     updateAdminVoucher,
     deleteAdminVoucher,
 } from '../../actions/admin/adminVoucherAction'
-import { asList } from '../../../utils/helpers/api'
+import { normalizePagedResult } from '../../../utils/helpers/api'
 
 const initialState = {
     items: [],
+    total: 0,
+    totalPages: 0,
+    page: 1,
+    pageSize: 10,
     loading: false,
     submitting: false,
     error: null,
@@ -27,7 +31,12 @@ const adminVoucherSlice = createSlice({
             })
             .addCase(getAdminVouchers.fulfilled, (state, action) => {
                 state.loading = false
-                state.items = asList(action.payload)
+                const normalized = normalizePagedResult(action.payload, state.pageSize || 10)
+                state.items = normalized.items
+                state.total = normalized.total
+                state.totalPages = normalized.totalPages
+                state.page = normalized.page
+                state.pageSize = normalized.pageSize
             })
             .addCase(getAdminVouchers.rejected, (state, action) => {
                 state.loading = false
@@ -40,7 +49,10 @@ const adminVoucherSlice = createSlice({
             .addCase(createAdminVoucher.fulfilled, (state, action) => {
                 state.submitting = false
                 if (action.payload?.voucherId) {
-                    state.items.push(action.payload)
+                    if (state.items.length < state.pageSize) {
+                        state.items.unshift(action.payload)
+                    }
+                    state.total += 1
                 }
             })
             .addCase(createAdminVoucher.rejected, (state, action) => {
@@ -73,6 +85,7 @@ const adminVoucherSlice = createSlice({
             .addCase(deleteAdminVoucher.fulfilled, (state, action) => {
                 const id = action.payload
                 state.items = state.items.filter((x) => (x.voucherId ?? x.id) !== id)
+                state.total = Math.max(0, state.total - 1)
             })
     },
 })

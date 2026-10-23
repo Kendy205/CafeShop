@@ -24,24 +24,34 @@ namespace CafeShop.Service.Service.Admin
             _mapper = mapper;
         }
 
-        public async Task<PagedResult<VoucherDto>> GetAllVouchersAsync(int pageNumber, int pageSize)
+        public async Task<PagedResult<VoucherDto>> GetAllVouchersAsync(AdminVoucherFilterDto filter)
         {
-            var vouchers = await _unitOfWork.Voucher.GetAllAsync(
-                pageSize: pageSize,
-                pageNumber: pageNumber,
-                orderBy: q => q.OrderByDescending(v => v.VoucherId),
-                includeProperties: "UserVouchers"
+            if (filter.PageNumber < 1) filter.PageNumber = 1;
+            if (filter.PageSize < 1) filter.PageSize = 10;
+
+            var (vouchers, totalCount) = await _unitOfWork.Voucher.GetAdminVouchersWithPagingAsync(
+                keyword: filter.Keyword,
+                targetType: filter.TargetType,
+                applyType: filter.ApplyType,
+                discountType: filter.DiscountType,
+                isActive: filter.IsActive,
+                status: filter.Status,
+                startDateFrom: filter.StartDateFrom,
+                startDateTo: filter.StartDateTo,
+                endDateFrom: filter.EndDateFrom,
+                endDateTo: filter.EndDateTo,
+                sortBy: filter.SortBy,
+                pageNumber: filter.PageNumber,
+                pageSize: filter.PageSize
             );
-            
-            var totalItems = await _unitOfWork.Voucher.CountAsync();
 
             var items = vouchers.Select(v => MapToVoucherDto(v)).ToList();
 
             return new PagedResult<VoucherDto>
             {
-                Total = totalItems,
-                Page = pageNumber,
-                PageSize = pageSize,
+                Total = totalCount,
+                Page = filter.PageNumber,
+                PageSize = filter.PageSize,
                 Items = items
             };
         }
@@ -57,15 +67,12 @@ namespace CafeShop.Service.Service.Admin
 
         public async Task<VoucherDto> CreateVoucherAsync(CreateVoucherDto dto)
         {
-            if (!string.IsNullOrWhiteSpace(dto.Code))
-            {
-                var existing = await _unitOfWork.Voucher.GetFirstOrDefaultAsync(v => v.Code == dto.Code);
-                if (existing != null)
-                    throw new ArgumentException($"Mã voucher '{dto.Code}' đã tồn tại trong hệ thống!");
-            }
+            ValidateVoucherData(dto, isUpdate: false);
 
-            if (dto.EndDate <= dto.StartDate)
-                throw new ArgumentException("Ngày kết thúc phải lớn hơn ngày bắt đầu!");
+            var code = dto.Code.Trim().ToUpper();
+            var existing = await _unitOfWork.Voucher.GetFirstOrDefaultAsync(v => v.Code == code);
+            if (existing != null)
+                throw new ArgumentException($"Mã voucher '{code}' đã tồn tại trong hệ thống!");
 
             var isUserType = VoucherTypeTarget.IsUser(dto.TargetType);
             var limitPerUser = (dto.UsageLimitPerUser.HasValue && dto.UsageLimitPerUser.Value > 0)
@@ -73,7 +80,20 @@ namespace CafeShop.Service.Service.Admin
                 : 1;
 
             var voucher = _mapper.Map<Voucher>(dto);
+            voucher.Code = code;
             voucher.TargetType = isUserType ? VoucherTypeTarget.USER : VoucherTypeTarget.PUBLIC;
+            voucher.DiscountType = string.Equals(dto.DiscountType, DiscountApplyType.PERCENTAGE, StringComparison.OrdinalIgnoreCase)
+                ? DiscountApplyType.PERCENTAGE
+                : DiscountApplyType.FIXED;
+            voucher.ApplyType = string.Equals(dto.ApplyType, VoucherApplyType.SHIPPING, StringComparison.OrdinalIgnoreCase)
+                ? VoucherApplyType.SHIPPING
+                : VoucherApplyType.ORDER;
+
+            if (voucher.DiscountType == DiscountApplyType.FIXED)
+            {
+                voucher.MaxDiscountAmount = 0;
+            }
+
             voucher.UsedCount = 0;
 
             if (isUserType)
@@ -137,14 +157,14 @@ namespace CafeShop.Service.Service.Admin
             if (voucher == null)
                 throw new ArgumentException("Mã giảm giá không tồn tại!");
 
-            if (dto.EndDate <= dto.StartDate)
-                throw new ArgumentException("Ngày kết thúc phải lớn hơn ngày bắt đầu!");
+            ValidateVoucherData(dto, isUpdate: true);
 
-            if (!string.IsNullOrWhiteSpace(dto.Code) && dto.Code != voucher.Code)
+            var code = dto.Code.Trim().ToUpper();
+            if (code != voucher.Code)
             {
-                var existing = await _unitOfWork.Voucher.GetFirstOrDefaultAsync(v => v.Code == dto.Code && v.VoucherId != id);
+                var existing = await _unitOfWork.Voucher.GetFirstOrDefaultAsync(v => v.Code == code && v.VoucherId != id);
                 if (existing != null)
-                    throw new ArgumentException($"Mã voucher '{dto.Code}' đã tồn tại trong hệ thống!");
+                    throw new ArgumentException($"Mã voucher '{code}' đã tồn tại trong hệ thống!");
             }
 
             var isUserType = VoucherTypeTarget.IsUser(dto.TargetType);
@@ -153,7 +173,19 @@ namespace CafeShop.Service.Service.Admin
                 : 1;
 
             _mapper.Map(dto, voucher);
+            voucher.Code = code;
             voucher.TargetType = isUserType ? VoucherTypeTarget.USER : VoucherTypeTarget.PUBLIC;
+            voucher.DiscountType = string.Equals(dto.DiscountType, DiscountApplyType.PERCENTAGE, StringComparison.OrdinalIgnoreCase)
+                ? DiscountApplyType.PERCENTAGE
+                : DiscountApplyType.FIXED;
+            voucher.ApplyType = string.Equals(dto.ApplyType, VoucherApplyType.SHIPPING, StringComparison.OrdinalIgnoreCase)
+                ? VoucherApplyType.SHIPPING
+                : VoucherApplyType.ORDER;
+
+            if (voucher.DiscountType == DiscountApplyType.FIXED)
+            {
+                voucher.MaxDiscountAmount = 0;
+            }
 
             if (isUserType)
             {
@@ -247,8 +279,12 @@ namespace CafeShop.Service.Service.Admin
             if (!VoucherTypeTarget.IsUser(voucher.TargetType))
                 throw new ArgumentException("Chỉ có thể gán mã cá nhân (USER) cho người dùng!");
 
+            if (dto.UsageLimitPerUser <= 0)
+                throw new ArgumentException("Số lượt sử dụng cho mỗi người dùng phải từ 1 trở lên!");
+
             var distinctUserIds = dto.UserIds?.Distinct().ToList() ?? new List<int>();
-            if (!distinctUserIds.Any()) return;
+            if (!distinctUserIds.Any())
+                throw new ArgumentException("Vui lòng chọn ít nhất một người dùng để gán mã giảm giá!");
 
             var existingUserIds = (await _unitOfWork.UserVoucher.GetAllAsync(
                 uv => distinctUserIds.Contains(uv.UserId) && uv.VoucherId == dto.VoucherId
@@ -275,6 +311,71 @@ namespace CafeShop.Service.Service.Admin
             }
 
             await _unitOfWork.SaveAsync();
+        }
+
+        private void ValidateVoucherData(CreateVoucherDto dto, bool isUpdate = false)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Code))
+                throw new ArgumentException("Mã voucher không được để trống!");
+
+            if (dto.EndDate <= dto.StartDate)
+                throw new ArgumentException("Ngày kết thúc phải lớn hơn ngày bắt đầu!");
+
+            if (!isUpdate && dto.EndDate <= DateTimeHelper.VietnamNow)
+                throw new ArgumentException("Ngày kết thúc không được ở trong quá khứ!");
+
+            if (dto.MinOrderValue < 0)
+                throw new ArgumentException("Giá trị đơn hàng tối thiểu không hợp lệ!");
+
+            // Validate DiscountType & DiscountValue
+            var isPercentage = string.Equals(dto.DiscountType, DiscountApplyType.PERCENTAGE, StringComparison.OrdinalIgnoreCase);
+            var isFixed = string.Equals(dto.DiscountType, DiscountApplyType.FIXED, StringComparison.OrdinalIgnoreCase);
+
+            if (!isPercentage && !isFixed)
+                throw new ArgumentException("Loại giảm giá không hợp lệ! Chỉ chấp nhận FIXED hoặc PERCENTAGE.");
+
+            if (isPercentage)
+            {
+                if (dto.DiscountValue <= 0 || dto.DiscountValue > 100)
+                    throw new ArgumentException("Giá trị giảm theo phần trăm phải lớn hơn 0% và không vượt quá 100%!");
+
+                if (dto.MaxDiscountAmount < 0)
+                    throw new ArgumentException("Mức giảm tối đa không hợp lệ!");
+            }
+            else // FIXED
+            {
+                if (dto.DiscountValue <= 0)
+                    throw new ArgumentException("Giá trị tiền giảm cố định phải lớn hơn 0 VNĐ!");
+
+                if (dto.MinOrderValue > 0 && dto.DiscountValue > dto.MinOrderValue)
+                    throw new ArgumentException("Mức giảm tiền cố định không được vượt quá giá trị đơn hàng tối thiểu!");
+            }
+
+            // Validate ApplyType
+            if (!string.Equals(dto.ApplyType, VoucherApplyType.ORDER, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals(dto.ApplyType, VoucherApplyType.SHIPPING, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ArgumentException("Loại áp dụng không hợp lệ! Chỉ chấp nhận ORDER hoặc SHIPPING.");
+            }
+
+            // Validate TargetType
+            if (VoucherTypeTarget.IsUser(dto.TargetType))
+            {
+                if (dto.UserIds == null || !dto.UserIds.Any())
+                    throw new ArgumentException("Vui lòng chọn ít nhất một người dùng để tặng mã giảm giá cá nhân!");
+
+                if (dto.UsageLimitPerUser.HasValue && dto.UsageLimitPerUser.Value <= 0)
+                    throw new ArgumentException("Số lượt sử dụng cho mỗi người dùng phải từ 1 trở lên!");
+            }
+            else if (VoucherTypeTarget.IsPublic(dto.TargetType))
+            {
+                if (dto.UsageLimit <= 0)
+                    throw new ArgumentException("Tổng lượt sử dụng toàn hệ thống phải từ 1 trở lên!");
+            }
+            else
+            {
+                throw new ArgumentException("Đối tượng áp dụng không hợp lệ! Chỉ chấp nhận PUBLIC hoặc USER.");
+            }
         }
 
         private VoucherDto MapToVoucherDto(Voucher voucher)

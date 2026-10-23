@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { message, Modal } from 'antd'
+import { Modal } from 'antd'
 import {
     PAYMENT_LABEL,
     canCancelOrder,
@@ -11,7 +11,7 @@ import { feedbackService } from '../../services/user/FeedbackService'
 import { paymentService } from '../../services/user/PaymentService'
 import { formatVnd } from '../../utils/helpers/format'
 import LoadingLink from '../loading/LoadingLink'
-import { AppToast, AppConfirm } from '../common/AppNotification'
+import { AppToast } from '../common/AppNotification'
 
 
 // Helper lưu trạng thái món đã đánh giá (theo orderDetailId)
@@ -34,8 +34,8 @@ const saveStoredReviewedItem = (orderDetailId) => {
     }
 }
 
-import { Upload, Button } from 'antd'
-import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
+import { Upload } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 
 /**
  * ReviewModal Component
@@ -302,10 +302,20 @@ export default function OrderCard({ order, onCancel, cancelling, onReviewClick, 
     const {
         orderId, orderDate, totalAmount, shippingFee, distanceKm,
         orderDiscount, shippingDiscount, subTotal, currentStatus, paymentMethod, paymentStatus, note,
+        cancelReason, paidAt, timeline,
     } = order
 
     const [payingVnPay, setPayingVnPay] = useState(false)
     const [expanded, setExpanded] = useState(false)
+    const [showTimeline, setShowTimeline] = useState(false)
+    const [expandedToppings, setExpandedToppings] = useState({})
+
+    const toggleTopping = (key) => {
+        setExpandedToppings((prev) => ({
+            ...prev,
+            [key]: !prev[key],
+        }))
+    }
 
     // Hỗ trợ cả items (đặc tả mới) và fallback orderDetails
     const orderItems = Array.isArray(order.items)
@@ -378,6 +388,54 @@ export default function OrderCard({ order, onCancel, cancelling, onReviewClick, 
                 <span className="text-xs font-medium text-slate-400">{formattedDate}</span>
             </div>
 
+            {/* Tiến trình đơn hàng (Timeline Stepper) */}
+            {Array.isArray(timeline) && timeline.length > 0 && (
+                <div className="border-b border-slate-100 bg-sky-50/30 px-5 py-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button
+                            type="button"
+                            onClick={() => setShowTimeline(!showTimeline)}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-800 hover:text-sky-900 cursor-pointer"
+                        >
+                            <span>⏱️ Tiến trình đơn hàng ({timeline.length} mốc)</span>
+                            <span className="text-[10px] text-sky-600">{showTimeline ? '▲ Thu gọn' : '▼ Chi tiết'}</span>
+                        </button>
+                        {paidAt && (
+                            <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                ✓ Đã thanh toán lúc: {new Date(paidAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} {new Date(paidAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}
+                            </span>
+                        )}
+                    </div>
+                    {showTimeline && (
+                        <div className="mt-3 pt-2.5 border-t border-sky-100/80 flex flex-wrap items-center gap-2">
+                            {timeline.map((step, sIdx) => {
+                                const sc = getStatusConfig(step.status)
+                                const stepDate = step.changedAt
+                                    ? new Date(step.changedAt).toLocaleString('vi-VN', {
+                                        hour: '2-digit',
+                                        minute: '2-digit',
+                                        day: '2-digit',
+                                        month: '2-digit',
+                                    })
+                                    : ''
+                                return (
+                                    <div key={sIdx} className="flex items-center gap-1.5">
+                                        <div className="flex items-center gap-1.5 bg-white px-2.5 py-1 rounded-xl border border-slate-200/80 text-xs shadow-2xs">
+                                            <span className={`w-2 h-2 rounded-full shrink-0 ${sc.dot || 'bg-slate-400'}`} />
+                                            <span className="font-bold text-slate-700">{step.statusName || sc.label}</span>
+                                            {stepDate && <span className="text-[10px] text-slate-400">({stepDate})</span>}
+                                        </div>
+                                        {sIdx < timeline.length - 1 && (
+                                            <span className="text-slate-300 font-bold text-xs select-none">→</span>
+                                        )}
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    )}
+                </div>
+            )}
+
             {/* Thông tin giao hàng */}
             <div className="border-b border-slate-100 bg-white px-5 py-4">
                 <div className="flex flex-col sm:flex-row sm:items-start gap-4 sm:gap-8">
@@ -416,6 +474,20 @@ export default function OrderCard({ order, onCancel, cancelling, onReviewClick, 
                     {visibleItems.map((item, idx) => {
                         const hasSize = item.sizeId !== null && item.sizeId !== undefined && item.sizeName
                         const itemToppings = Array.isArray(item.toppings) ? item.toppings : []
+                        const itemKey = item.orderDetailId || item.cartItemId || idx
+                        const isToppingExpanded = Boolean(expandedToppings[itemKey])
+                        const toppingSum = itemToppings.reduce(
+                            (sum, t) => sum + Number(t.unitPrice ?? t.price ?? 0),
+                            0
+                        )
+
+                        const sizePrice = item.sizePrice != null && item.sizePrice !== ''
+                            ? Number(item.sizePrice)
+                            : item.basePrice != null && item.basePrice !== ''
+                            ? Number(item.basePrice)
+                            : item.unitPrice != null && item.unitPrice !== ''
+                            ? Math.max(0, Number(item.unitPrice) - toppingSum)
+                            : 0
 
                         return (
                             <div
@@ -451,7 +523,7 @@ export default function OrderCard({ order, onCancel, cancelling, onReviewClick, 
                                         {/* Size: chỉ hiển thị khi sizeId != null theo đặc tả */}
                                         {hasSize && (
                                             <span className="rounded-md bg-sky-100/80 px-1.5 py-0.5 text-[11px] font-bold text-sky-900">
-                                                Size {item.sizeName}
+                                                Size {item.sizeName}{sizePrice > 0 ? ` · ${formatVnd(sizePrice)}` : ''}
                                             </span>
                                         )}
                                     </div>
@@ -467,48 +539,64 @@ export default function OrderCard({ order, onCancel, cancelling, onReviewClick, 
                                         )}
                                     </div>
 
-                                    {/* Danh sách topping của món */}
+                                    {/* Danh sách topping của món (hỗ trợ thu gọn/mở rộng) */}
                                     {itemToppings.length > 0 && (
-                                        <div className="mt-1.5 space-y-1 rounded-2xl bg-slate-50 p-2 text-xs border border-slate-100">
-                                            <div className="flex items-center justify-between text-[11px] text-slate-400 pb-0.5">
-                                                <span>Topping thêm (cho mỗi ly):</span>
-                                            </div>
-                                            {itemToppings.map((t, ti) => {
-                                                const qty = Number(t.quantity) || 1
-                                                const totalPrice = Number(t.unitPrice ?? t.price ?? 0)
-                                                const unitPrice = qty > 1 ? Math.round(totalPrice / qty) : totalPrice
+                                        <div className="mt-1.5">
+                                            <button
+                                                type="button"
+                                                onClick={() => toggleTopping(itemKey)}
+                                                className="flex items-center justify-between w-full rounded-xl bg-slate-50 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-100 transition-colors border border-slate-100 cursor-pointer"
+                                            >
+                                                <span className="font-medium text-slate-700 flex items-center gap-1.5">
+                                                    <span>Topping thêm ({itemToppings.length}):</span>
+                                                    <span className="text-sky-800 font-semibold">(+{formatVnd(toppingSum)}/ly)</span>
+                                                </span>
+                                                <span className="text-[11px] text-slate-400 font-bold flex items-center gap-1">
+                                                    <span>{isToppingExpanded ? 'Thu gọn' : 'Chi tiết'}</span>
+                                                    <span className="text-[9px]">{isToppingExpanded ? '▲' : '▼'}</span>
+                                                </span>
+                                            </button>
 
-                                                return (
-                                                    <div
-                                                        key={ti}
-                                                        className="flex items-center justify-between text-slate-600 bg-white/60 px-2 py-1 rounded-lg border border-slate-200/50"
-                                                    >
-                                                        <div className="flex items-center gap-1.5 min-w-0">
-                                                            {t.imageUrl ? (
-                                                                <img
-                                                                    src={t.imageUrl}
-                                                                    alt={t.toppingName || t.name}
-                                                                    className="h-4 w-4 rounded-full object-cover shrink-0"
-                                                                />
-                                                            ) : (
-                                                                <span className="text-[10px] text-sky-700 font-bold">+</span>
-                                                            )}
-                                                            <span className="truncate">{t.toppingName || t.name}</span>
-                                                            <span className="font-bold text-sky-800 shrink-0">
-                                                                ×{qty} {t.unit || 'phần'}
-                                                            </span>
-                                                            {qty > 1 && (
-                                                                <span className="text-[10px] text-slate-400 shrink-0">
-                                                                    ({formatVnd(unitPrice)}/phần)
+                                            {isToppingExpanded && (
+                                                <div className="mt-1 space-y-1 rounded-2xl bg-slate-50/80 p-2 text-xs border border-slate-100">
+                                                    {itemToppings.map((t, ti) => {
+                                                        const qty = Number(t.quantity) || 1
+                                                        const totalPrice = Number(t.unitPrice ?? t.price ?? 0)
+                                                        const unitPrice = qty > 1 ? Math.round(totalPrice / qty) : totalPrice
+
+                                                        return (
+                                                            <div
+                                                                key={ti}
+                                                                className="flex items-center justify-between text-slate-600 bg-white/60 px-2 py-1 rounded-lg border border-slate-200/50"
+                                                            >
+                                                                <div className="flex items-center gap-1.5 min-w-0">
+                                                                    {t.imageUrl ? (
+                                                                        <img
+                                                                            src={t.imageUrl}
+                                                                            alt={t.toppingName || t.name}
+                                                                            className="h-4 w-4 rounded-full object-cover shrink-0"
+                                                                        />
+                                                                    ) : (
+                                                                        <span className="text-[10px] text-sky-700 font-bold">+</span>
+                                                                    )}
+                                                                    <span className="truncate">{t.toppingName || t.name}</span>
+                                                                    <span className="font-bold text-sky-800 shrink-0">
+                                                                        ×{qty} {t.unit || 'phần'}
+                                                                    </span>
+                                                                    {qty > 1 && (
+                                                                        <span className="text-[10px] text-slate-400 shrink-0">
+                                                                            ({formatVnd(unitPrice)}/phần)
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                                <span className="font-semibold text-slate-700 shrink-0 ml-2">
+                                                                    +{formatVnd(totalPrice)} / ly
                                                                 </span>
-                                                            )}
-                                                        </div>
-                                                        <span className="font-semibold text-slate-700 shrink-0 ml-2">
-                                                            +{formatVnd(totalPrice)} / ly
-                                                        </span>
-                                                    </div>
-                                                )
-                                            })}
+                                                            </div>
+                                                        )
+                                                    })}
+                                                </div>
+                                            )}
                                         </div>
                                     )}
 
@@ -592,6 +680,14 @@ export default function OrderCard({ order, onCancel, cancelling, onReviewClick, 
                         <span>{note}</span>
                     </div>
                 )}
+
+                {/* Lý do hủy từ quán (nếu có) */}
+                {cancelReason && (
+                    <div className="mt-2.5 flex items-start gap-1.5 rounded-3xl border border-rose-200/90 bg-rose-50/80 px-3.5 py-2.5 text-xs text-rose-900">
+                        <span className="shrink-0 font-bold">🚫 Lý do hủy từ quán:</span>
+                        <span>{cancelReason}</span>
+                    </div>
+                )}
             </div>
 
             {/* Chi tiết phụ phí & Tổng thanh toán */}
@@ -627,6 +723,18 @@ export default function OrderCard({ order, onCancel, cancelling, onReviewClick, 
                         <span className="text-slate-500">Phương thức thanh toán:</span>
                         <span className="font-medium text-slate-700">{PAYMENT_LABEL[paymentMethod] ?? paymentMethod ?? 'COD'}</span>
                     </div>
+
+                    {paidAt && (
+                        <div className="flex justify-between text-emerald-700 font-semibold">
+                            <span>Thời gian thanh toán:</span>
+                            <span>
+                                {new Date(paidAt).toLocaleString('vi-VN', {
+                                    day: '2-digit', month: '2-digit', year: 'numeric',
+                                    hour: '2-digit', minute: '2-digit',
+                                })}
+                            </span>
+                        </div>
+                    )}
                 </div>
 
                 {/* Tổng thanh toán cuối cùng (totalAmount BE đã tính sẵn) */}

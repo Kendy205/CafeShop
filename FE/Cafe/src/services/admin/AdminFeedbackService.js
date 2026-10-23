@@ -12,6 +12,8 @@ export class AdminFeedbackService extends BaseServices {
     replyFeedback = (id, replyContent) => this.post(`${this.basePath}/${id}/reply`, { replyContent })
 
     deleteReply = (id) => this.delete(`${this.basePath}/${id}/reply`)
+
+    deleteFeedback = (id) => this.delete(`${this.basePath}/${id}`)
 }
 
 export const adminFeedbackService = new AdminFeedbackService()

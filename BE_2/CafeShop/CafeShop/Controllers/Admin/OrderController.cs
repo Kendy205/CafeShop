@@ -106,6 +106,25 @@ namespace CafeShop.Controllers.Admin
             }
         }
 
+        [HttpGet("{id:int}/history")]
+        [HasPermission(SystemPermissions.OrderView)]
+        public async Task<IActionResult> GetOrderHistory(int id)
+        {
+            try
+            {
+                var result = await _orderService.GetOrderHistoriesAsync(id);
+                return Ok(ApiResponse<List<OrderStatusHistoryDto>>.Succeeded(result, 200, "Lấy lịch sử trạng thái đơn hàng thành công"));
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(ApiResponse<object>.Failed(ex.Message, 404));
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ApiResponse<object>.Failed(ex.Message, 500));
+            }
+        }
+
         [HttpPut("{id:int}/status")]
         [HasPermission(SystemPermissions.OrderUpdateStatus)]
         public async Task<IActionResult> UpdateStatus(int id, [FromBody] UpdateOrderStatusDto request)

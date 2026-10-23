@@ -112,18 +112,19 @@ namespace CafeShop.Service.Service.Admin
                     StockQuantity = sizes.Any() ? sizes.Sum(s => s.StockQuantity) : request.StockQuantity
                 };
 
+                await _unitOfWork.Product.AddAsync(product);
+                await _unitOfWork.SaveAsync();
+
                 if (request.ImageFile != null && request.ImageFile.Length > 0)
                 {
-                    var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile);
+                    var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile, subFolder: "products", publicId: $"product_{product.ProductId}");
                     if (uploadResult.Error != null)
                         throw new Exception($"Lỗi tải ảnh lên hệ thống: {uploadResult.Error.Message}");
                         
                     product.ImageUrl = uploadResult.SecureUrl.AbsoluteUri;
                     product.ImagePublicId = uploadResult.PublicId;
+                    _unitOfWork.Product.Update(product);
                 }
-
-                await _unitOfWork.Product.AddAsync(product);
-                await _unitOfWork.SaveAsync();
 
                 if (sizes.Any())
                 {
@@ -211,11 +212,11 @@ namespace CafeShop.Service.Service.Admin
 
                 if (request.ImageFile != null && request.ImageFile.Length > 0)
                 {
-                    var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile);
+                    var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile, subFolder: "products", publicId: $"product_{id}");
                     if (uploadResult.Error != null)
                         throw new Exception($"Lỗi tải ảnh lên hệ thống: {uploadResult.Error.Message}");
                         
-                    if (!string.IsNullOrEmpty(product.ImagePublicId))
+                    if (!string.IsNullOrEmpty(product.ImagePublicId) && product.ImagePublicId != uploadResult.PublicId)
                     {
                         await _photoService.DeletePhotoAsync(product.ImagePublicId);
                     }

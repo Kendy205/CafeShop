@@ -27,13 +27,7 @@ namespace CafeShop.Services.Services
         private readonly ISignalRService _signalRService;
         private readonly IOrderStatusHistoryService _historyService;
         private readonly IVnPayService _vnPayService;
-
-        // Cổng khóa đồng bộ (Lock) chống Đụng độ Kho (Concurrency)
-        private static readonly System.Threading.SemaphoreSlim _stockSemaphore = new System.Threading.SemaphoreSlim(1, 1);
-
-        // Tọa độ quán của bạn (Dùng để kiểm tra chống hack phí ship)
-        private const double CAFE_LAT = 21.0285;
-        private const double CAFE_LNG = 105.8542;
+        private readonly IRedisCacheService _redisCache;
 
         public OrderService(
             IUnitOfWork unitOfWork,
@@ -42,7 +36,8 @@ namespace CafeShop.Services.Services
             IShippingService shippingService,
             ISignalRService signalRService,
             IOrderStatusHistoryService historyService,
-            IVnPayService vnPayService)
+            IVnPayService vnPayService,
+            IRedisCacheService redisCache)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
@@ -51,6 +46,24 @@ namespace CafeShop.Services.Services
             _signalRService = signalRService;
             _historyService = historyService;
             _vnPayService = vnPayService;
+            _redisCache = redisCache;
+        }
+
+        private async Task InvalidateProductsCacheAsync(IEnumerable<int>? productIds)
+        {
+            if (productIds == null) return;
+            try
+            {
+                foreach (var productId in productIds.Distinct())
+                {
+                    await _redisCache.RemoveAsync($"cafeshop:products:id:{productId}");
+                }
+                await _redisCache.BumpVersionAsync("products:ver");
+            }
+            catch
+            {
+                // Tránh lỗi cache ảnh hưởng luồng chính
+            }
         }
 
         // ================= XỬ LÝ ĐẶT HÀNG (GỘP CHUNG MUA NGAY & TỪ GIỎ HÀNG) =================
@@ -67,13 +80,36 @@ namespace CafeShop.Services.Services
                 }
             }
 
-            // Bắt đầu xếp hàng vào cổng đồng bộ (Chỉ cho phép 1 luồng xử lý kho lúc này)
-            await _stockSemaphore.WaitAsync();
+            // 0.1. CHỐNG DOUBLE SUBMIT / SPAM ĐẶT HÀNG
+            string checkoutLockKey = $"lock:checkout:user:{userId}";
+            bool acquiredLock = await _redisCache.TryLockAsync(checkoutLockKey, TimeSpan.FromSeconds(5));
+            if (!acquiredLock)
+            {
+                throw new ArgumentException("Yêu cầu đặt hàng của bạn đang được xử lý, vui lòng không nhấn liên tục!");
+            }
+
+            // 0.2. KIỂM TRA ĐƠN HÀNG VNPAY ĐANG CHỜ THANH TOÁN GẦN ĐÂY
+            bool isVnPayPayment = string.Equals(request.PaymentMethod, PaymentMethodConstants.VNPAY, StringComparison.OrdinalIgnoreCase);
+            if (isVnPayPayment)
+            {
+                var recentCutoff = DateTimeHelper.VietnamNow.AddMinutes(-10);
+                var pendingVnPayOrder = await _unitOfWork.Order.GetFirstOrDefaultAsync(o =>
+                    o.UserId == userId &&
+                    o.PaymentMethod == PaymentMethodConstants.VNPAY &&
+                    o.PaymentStatus == PaymentStatusConstants.Unpaid &&
+                    o.CurrentStatus == OrderStatus.Pending &&
+                    o.OrderDate >= recentCutoff
+                );
+
+                if (pendingVnPayOrder != null)
+                {
+                    throw new ArgumentException($"Bạn đang có đơn hàng #{pendingVnPayOrder.OrderId} chờ thanh toán VNPay. Vui lòng hoàn tất thanh toán hoặc hủy đơn cũ trước khi đặt đơn mới!");
+                }
+            }
+
+            using var transaction = await _unitOfWork.BeginTransactionAsync();
             try
             {
-                using var transaction = await _unitOfWork.BeginTransactionAsync();
-                try
-                {
                 List<OrderDetail> orderDetails;
                 decimal orderTotal = 0;
                 Cart? cartToClear = null;
@@ -97,7 +133,7 @@ namespace CafeShop.Services.Services
                 }
 
                 // 2. BẢO MẬT: KIỂM TRA TÍNH TOÀN VẸN CỦA KHOẢNG CÁCH GIAO HÀNG (CHỐNG HACK)
-                await ValidateDistanceIntegrityAsync(request.DistanceKm, request.AddressId, request.Latitude, request.Longitude, userId);
+                await ValidateDistanceIntegrityAsync(request.DistanceKm, request.AddressId, request.Latitude, request.Longitude, userId, storeProfile);
 
                 // 3. XỬ LÝ ĐỊA CHỈ & TÍNH PHÍ SHIP
                 int finalAddressId = await ResolveAddressIdAsync(
@@ -122,7 +158,7 @@ namespace CafeShop.Services.Services
                     var voucherResult = await _voucherService.ConsumeVoucherAsync(request.VoucherCode, userId, orderTotal, shippingFee);
                     voucherId = voucherResult.VoucherId;
                     
-                    if (voucherResult.ApplyType == CafeShop.Uitls.VoucherApplyType.SHIPPING)
+                    if (voucherResult.ApplyType == VoucherApplyType.SHIPPING)
                         shippingDiscount = voucherResult.DiscountAmount;
                     else
                         orderDiscount = voucherResult.DiscountAmount;
@@ -165,42 +201,64 @@ namespace CafeShop.Services.Services
                 // Ghi lịch sử tạo đơn
                 await _historyService.AddHistoryAsync(order.OrderId, OrderStatus.Pending, userId, "Khách hàng đặt đơn mới");
 
+                // Tạo URL thanh toán VNPay TRƯỚC KHI commit transaction
+                // Nếu sinh URL thất bại, transaction tự động rollback, không lưu đơn rác vào DB
+                string? paymentUrl = null;
+                if (isVnPayPayment)
+                {
+                    try
+                    {
+                        paymentUrl = _vnPayService.CreatePaymentUrl(order, ipAddress ?? "127.0.0.1");
+                        if (string.IsNullOrWhiteSpace(paymentUrl))
+                        {
+                            throw new InvalidOperationException("Không thể tạo liên kết thanh toán VNPay!");
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        throw new ArgumentException($"Lỗi kết nối cổng thanh toán VNPay: {ex.Message}");
+                    }
+                }
+
                 await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
+
+                // Cập nhật Redis cache tồn kho sản phẩm sau khi trừ kho thành công
+                await InvalidateProductsCacheAsync(orderDetails.Select(d => d.ProductId));
 
                 try
                 {
                     var user = await _unitOfWork.User.GetFirstOrDefaultAsync(u => u.UserId == userId);
                     string customerName = user?.FullName ?? user?.Username ?? "Khách hàng";
-                    string message = string.Equals(order.PaymentMethod, PaymentMethodConstants.VNPAY, StringComparison.OrdinalIgnoreCase)
-                        ? $"Đơn hàng mới #{order.OrderId} ({order.TotalAmount:N0}đ) từ {customerName} đang chờ thanh toán VNPay."
-                        : $"Khách hàng {customerName} vừa đặt đơn hàng mới #{order.OrderId} ({order.PaymentMethod} - {order.TotalAmount:N0}đ).";
 
-                    await _signalRService.NotifyOrderEventAsync(new OrderNotificationDto
+                    // CHỈ gửi thông báo nhận đơn cho Admin/Staff khi là phương thức COD
+                    // Với đơn VNPay: chỉ thông báo nhận đơn sau khi VNPay IPN xác nhận khách đã thanh toán thành công
+                    bool isCodPayment = string.Equals(order.PaymentMethod, PaymentMethodConstants.COD, StringComparison.OrdinalIgnoreCase);
+                    if (isCodPayment)
                     {
-                        OrderId = order.OrderId,
-                        CustomerName = customerName,
-                        CustomerPhone = user?.PhoneNumber,
-                        TotalAmount = order.TotalAmount,
-                        PaymentMethod = order.PaymentMethod,
-                        PaymentStatus = order.PaymentStatus,
-                        OrderStatus = order.CurrentStatus,
-                        Message = message,
-                        NotificationType = NotificationTypes.NewOrder,
-                        ActionUserId = userId,
-                        ActionUserName = customerName,
-                        CreatedAt = order.OrderDate
-                    });
+                        await _signalRService.NotifyOrderEventAsync(new OrderNotificationDto
+                        {
+                            OrderId = order.OrderId,
+                            CustomerName = customerName,
+                            CustomerPhone = user?.PhoneNumber,
+                            TotalAmount = order.TotalAmount,
+                            PaymentMethod = order.PaymentMethod,
+                            PaymentStatus = order.PaymentStatus,
+                            OrderStatus = order.CurrentStatus,
+                            Message = $"Khách hàng {customerName} vừa đặt đơn hàng mới #{order.OrderId} ({order.PaymentMethod} - {order.TotalAmount:N0}đ).",
+                            NotificationType = NotificationTypes.NewOrder,
+                            ActionUserId = userId,
+                            ActionUserName = customerName,
+                            CreatedAt = order.OrderDate
+                        });
 
-                    await _signalRService.NotifyNewOrderToAdminsAsync(order.OrderId, customerName);
+                        await _signalRService.NotifyNewOrderToAdminsAsync(order.OrderId, customerName);
+                    }
                 }
                 catch { /* Ignore notification error */ }
 
                 var response = _mapper.Map<OrderResponseDto>(order);
-                if (string.Equals(order.PaymentMethod, PaymentMethodConstants.VNPAY, StringComparison.OrdinalIgnoreCase))
-                {
-                    response.PaymentUrl = _vnPayService.CreatePaymentUrl(order, ipAddress ?? "127.0.0.1");
-                }
+                response.PaymentUrl = paymentUrl;
 
                 return response;
             }
@@ -210,12 +268,6 @@ namespace CafeShop.Services.Services
                 throw;
             }
         }
-        finally
-        {
-            // Nhả cổng sau khi xong hoặc có lỗi
-            _stockSemaphore.Release();
-        }
-    }
 
     // ================= LẤY LỊCH SỬ ĐƠN HÀNG =================
         public async Task<PagedResult<OrderResponseDto>> GetMyOrdersAsync(int userId, int pageNumber, int pageSize, string? status = null)
@@ -229,7 +281,7 @@ namespace CafeShop.Services.Services
 
             var orders = await _unitOfWork.Order.GetAllAsync(
                 filter: filter,
-                includeProperties: "OrderDetails.Product,OrderDetails.Size,OrderDetails.OrderDetailToppings.Topping,OrderDetails.Feedbacks,User,Address",
+                includeProperties: "OrderDetails.Product,OrderDetails.Size,OrderDetails.OrderDetailToppings.Topping,OrderDetails.Feedbacks,User,Address,Payments,StatusHistories",
                 pageSize: pageSize,
                 pageNumber: pageNumber,
                 orderBy: q => q.OrderByDescending(o => o.OrderDate)
@@ -267,6 +319,14 @@ namespace CafeShop.Services.Services
                 if (order.CurrentStatus != OrderStatus.Pending)
                     throw new ArgumentException("Quán đã bắt đầu pha chế món của bạn, không thể hủy đơn!");
 
+                // CHẶN HỦY NẾU ĐƠN HÀNG ĐÃ THANH TOÁN (VNPAY):
+                // Chỉ cho phép khách tự hủy đơn COD hoặc đơn VNPay chưa thanh toán (UNPAID).
+                // Nếu đã thanh toán thành công (PAID): Khách muốn hủy phải gọi Hotline/nhắn tin quán để nhân viên vào Admin hủy và hoàn tiền.
+                if (string.Equals(order.PaymentStatus, PaymentStatusConstants.Paid, StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new ArgumentException("Đơn hàng đã được thanh toán thành công. Quý khách vui lòng liên hệ Hotline quán để được hỗ trợ hủy đơn và hoàn tiền!");
+                }
+
                 await RestoreStockAsync(order.OrderDetails);
                 await RestoreVoucherUsageAsync(userId, order.VoucherId);
 
@@ -279,26 +339,36 @@ namespace CafeShop.Services.Services
                 await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
 
+                // Cập nhật Redis cache tồn kho sản phẩm sau khi hoàn kho thành công
+                await InvalidateProductsCacheAsync(order.OrderDetails?.Select(d => d.ProductId));
+
                 try
                 {
-                    var user = await _unitOfWork.User.GetFirstOrDefaultAsync(u => u.UserId == userId);
-                    string customerName = user?.FullName ?? user?.Username ?? "Khách hàng";
+                    // Chỉ gửi thông báo hủy đơn cho Admin/Staff nếu trước đó Admin/Staff đã nhận thông báo đơn này (đơn COD hoặc đơn đã thanh toán)
+                    bool shouldNotifyAdmin = string.Equals(order.PaymentMethod, PaymentMethodConstants.COD, StringComparison.OrdinalIgnoreCase) ||
+                                             string.Equals(order.PaymentStatus, PaymentStatusConstants.Paid, StringComparison.OrdinalIgnoreCase);
 
-                    await _signalRService.NotifyOrderEventAsync(new OrderNotificationDto
+                    if (shouldNotifyAdmin)
                     {
-                        OrderId = order.OrderId,
-                        CustomerName = customerName,
-                        CustomerPhone = user?.PhoneNumber,
-                        TotalAmount = order.TotalAmount,
-                        PaymentMethod = order.PaymentMethod,
-                        PaymentStatus = order.PaymentStatus,
-                        OrderStatus = OrderStatus.Cancelled,
-                        Message = $"Khách hàng {customerName} đã hủy đơn hàng #{order.OrderId}.",
-                        NotificationType = NotificationTypes.OrderCancelled,
-                        ActionUserId = userId,
-                        ActionUserName = customerName,
-                        CreatedAt = DateTimeHelper.VietnamNow
-                    });
+                        var user = await _unitOfWork.User.GetFirstOrDefaultAsync(u => u.UserId == userId);
+                        string customerName = user?.FullName ?? user?.Username ?? "Khách hàng";
+
+                        await _signalRService.NotifyOrderEventAsync(new OrderNotificationDto
+                        {
+                            OrderId = order.OrderId,
+                            CustomerName = customerName,
+                            CustomerPhone = user?.PhoneNumber,
+                            TotalAmount = order.TotalAmount,
+                            PaymentMethod = order.PaymentMethod,
+                            PaymentStatus = order.PaymentStatus,
+                            OrderStatus = OrderStatus.Cancelled,
+                            Message = $"Khách hàng {customerName} đã hủy đơn hàng #{order.OrderId}.",
+                            NotificationType = NotificationTypes.OrderCancelled,
+                            ActionUserId = userId,
+                            ActionUserName = customerName,
+                            CreatedAt = DateTimeHelper.VietnamNow
+                        });
+                    }
                 }
                 catch { /* Ignore notification error */ }
             }
@@ -359,8 +429,20 @@ namespace CafeShop.Services.Services
             return 6371 * (2.0 * Math.Atan2(Math.Sqrt(d3), Math.Sqrt(1.0 - d3)));
         }
 
-        private async Task ValidateDistanceIntegrityAsync(double reportedDistanceKm, int? addressId, double? newLat, double? newLng, int userId)
+        private async Task ValidateDistanceIntegrityAsync(
+            double reportedDistanceKm,
+            int? addressId,
+            double? newLat,
+            double? newLng,
+            int userId,
+            StoreProfile? storeProfile = null)
         {
+            storeProfile ??= await _unitOfWork.StoreProfile.GetFirstOrDefaultAsync(x => true);
+            if (storeProfile == null || (storeProfile.Latitude == 0 && storeProfile.Longitude == 0))
+            {
+                return;
+            }
+
             double targetLat = 0, targetLng = 0;
 
             if (newLat.HasValue && newLng.HasValue)
@@ -380,7 +462,7 @@ namespace CafeShop.Services.Services
             }
             else return;
 
-            double straightDistance = CalculateStraightDistance(CAFE_LAT, CAFE_LNG, targetLat, targetLng);
+            double straightDistance = CalculateStraightDistance(storeProfile.Latitude, storeProfile.Longitude, targetLat, targetLng);
 
             // Trừ hao 200m sai số bản đồ
             if (reportedDistanceKm < (straightDistance - 0.2))

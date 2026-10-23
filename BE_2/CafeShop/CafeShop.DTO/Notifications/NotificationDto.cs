@@ -14,6 +14,7 @@ namespace CafeShop.DTO.Notifications
         public string? OrderStatus { get; set; }
         public string Message { get; set; } = string.Empty;
         public string NotificationType { get; set; } = string.Empty; // "NewOrder", "OrderCancelled", "PaymentSuccess", "OrderStatusChanged"
+        public string? CancelReason { get; set; }
         public int? ActionUserId { get; set; }
         public string? ActionUserName { get; set; }
         public System.DateTime CreatedAt { get; set; }

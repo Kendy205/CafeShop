@@ -1,9 +1,8 @@
 import { useMemo } from 'react'
 import { useSelector } from 'react-redux'
-import { message } from 'antd'
 import LoadingLink from '../../components/loading/LoadingLink'
 import { formatVnd } from '../../utils/helpers/format'
-import { AppToast, AppConfirm } from '../../components/common/AppNotification'
+import { AppToast } from '../../components/common/AppNotification'
 import {
     PAYMENT_LABEL,
     getStatusConfig,
@@ -65,6 +64,8 @@ export default function OrderSuccessPage() {
     const distanceKm = order?.distanceKm
     const orderDiscount = order?.orderDiscount ?? 0
     const shippingDiscount = order?.shippingDiscount ?? 0
+    const paidAt = order?.paidAt
+    const timeline = Array.isArray(order?.timeline) ? order.timeline : []
 
     // Mảng items theo đặc tả API
     const items = useMemo(() => {
@@ -165,7 +166,7 @@ export default function OrderSuccessPage() {
 
             {/* ── 2. Card Chi tiết Đơn Hàng ── */}
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
-                {/* Header Card: Ngày đặt + Phương thức thanh toán */}
+                {/* Header Card: Ngày đặt + Phương thức thanh toán + Trạng thái TT */}
                 <div className="border-b border-slate-100 bg-slate-50/60 px-5 py-3.5 text-xs text-slate-600">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                         {formattedDate && (
@@ -174,11 +175,45 @@ export default function OrderSuccessPage() {
                                 <span>Thời gian: <strong className="text-slate-700">{formattedDate}</strong></span>
                             </span>
                         )}
-                        <span className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                             <span>{PAYMENT_LABEL[paymentMethod] ?? paymentMethod}</span>
-                        </span>
+                            {paidAt && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                                    <span>✓ Đã thanh toán</span>
+                                </span>
+                            )}
+                        </div>
                     </div>
                 </div>
+
+                {/* Tiến trình khởi tạo đơn hàng */}
+                {timeline.length > 0 && (
+                    <div className="border-b border-slate-100 bg-sky-50/30 px-5 py-3">
+                        <div className="flex items-center gap-2 mb-2">
+                            <span className="text-sm">⏱️</span>
+                            <span className="text-xs font-bold uppercase tracking-wider text-slate-700">Tiến trình đơn hàng</span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            {timeline.map((step, idx) => {
+                                const sc = getStatusConfig(step.status)
+                                return (
+                                    <div key={idx} className="flex items-center gap-1.5">
+                                        <div className={`flex items-center gap-1.5 rounded-xl px-2.5 py-1 text-xs border ${sc.color || 'bg-white text-slate-700 border-slate-200'}`}>
+                                            <span className={`w-2 h-2 rounded-full ${sc.dot || 'bg-slate-400'}`} />
+                                            <span className="font-bold">{step.statusName || sc.label}</span>
+                                            {step.changedAt && (
+                                                <span className="text-[10px] opacity-75">
+                                                    ({new Date(step.changedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })})
+                                                </span>
+                                            )}
+                                        </div>
+                                        {idx < timeline.length - 1 && <span className="text-slate-300 font-bold text-xs select-none">→</span>}
+                                    </div>
+                                )
+                            })}
+                        </div>
+                    </div>
+                )}
 
                 {/* Danh sách món trong đơn hàng */}
                 <div className="p-5">

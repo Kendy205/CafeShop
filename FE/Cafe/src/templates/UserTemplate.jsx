@@ -1,4 +1,4 @@
-import { Outlet, useNavigate, useLocation } from 'react-router-dom'
+import { Outlet, useNavigate, useLocation, Link } from 'react-router-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { useEffect, useState } from 'react'
 import {
@@ -13,7 +13,10 @@ import {
     UserOutlined,
     OrderedListOutlined,
     TagOutlined,
+    DownOutlined,
+    EllipsisOutlined,
 } from '@ant-design/icons'
+import { Dropdown } from 'antd'
 import LoadingLink from '../components/loading/LoadingLink'
 import { logout, openAuthModal } from '../redux/slices/authSlice'
 import { getCart } from '../redux/actions/user/cartAction'
@@ -23,17 +26,17 @@ import { THEME } from '../utils/constants/Theme'
 
 function NavItem({ to, icon, label, isActive = false, className = '' }) {
     return (
-        <LoadingLink
+        <Link
             to={to}
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 shrink-0 ${
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shrink-0 outline-none focus:outline-none focus-visible:outline-none transition-colors duration-150 select-none ${
                 isActive
                     ? 'bg-white text-sky-600 shadow-2xs font-bold border border-slate-200/60'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
             } ${className}`}
         >
             <span className="text-sm leading-none shrink-0">{icon}</span>
             <span className="hidden lg:inline whitespace-nowrap">{label}</span>
-        </LoadingLink>
+        </Link>
     )
 }
 
@@ -64,6 +67,47 @@ export default function UserTemplate() {
     }, [])
 
     const activeOrderCount = location.pathname === '/orders' ? 0 : orderUpdateCount
+
+    const moreMenuItems = [
+        ...(isAuthenticated
+            ? [
+                  {
+                      key: '/addresses',
+                      icon: <EnvironmentOutlined className="text-sky-500" />,
+                      label: 'Địa chỉ nhận hàng',
+                  },
+                  {
+                      key: '/vouchers',
+                      icon: <TagOutlined className="text-amber-500" />,
+                      label: 'Ví Voucher ưu đãi',
+                  },
+              ]
+            : []),
+        ...(isAdminRole(role) || isStaffRole(role)
+            ? [
+                  {
+                      key: '/staff/orders',
+                      icon: <CoffeeOutlined className="text-amber-600" />,
+                      label: 'Kênh nhân viên (Staff)',
+                  },
+              ]
+            : []),
+        ...(isAdminRole(role)
+            ? [
+                  {
+                      key: '/admin',
+                      icon: <SettingOutlined className="text-indigo-600" />,
+                      label: 'Quản trị hệ thống (Admin)',
+                  },
+              ]
+            : []),
+    ]
+
+    const isMoreActive =
+        location.pathname === '/addresses' ||
+        location.pathname === '/vouchers' ||
+        location.pathname.startsWith('/staff') ||
+        location.pathname.startsWith('/admin')
 
     return (
         <div className={`flex min-h-screen flex-col ${THEME.colors.background}`}>
@@ -121,48 +165,57 @@ export default function UserTemplate() {
                         <NavItem to="/search" icon={<SearchOutlined />} label="Tìm kiếm" isActive={location.pathname === '/search'} />
 
                         {isAuthenticated && (
-                            <>
-                                <NavItem to="/addresses" icon={<EnvironmentOutlined />} label="Địa chỉ" isActive={location.pathname === '/addresses'} />
-                                <LoadingLink
-                                    to="/orders"
-                                    className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 shrink-0 ${
-                                        location.pathname === '/orders'
+                            <Link
+                                to="/orders"
+                                className={`relative inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shrink-0 outline-none focus:outline-none focus-visible:outline-none transition-colors duration-150 select-none ${
+                                    location.pathname === '/orders'
+                                        ? 'bg-white text-sky-600 shadow-2xs font-bold border border-slate-200/60'
+                                        : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
+                                }`}
+                            >
+                                <span className="relative inline-flex text-sm leading-none shrink-0">
+                                    <OrderedListOutlined />
+                                    {activeOrderCount > 0 && (
+                                        <span className="absolute -top-2 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white animate-bounce">
+                                            {activeOrderCount > 9 ? '9+' : activeOrderCount}
+                                        </span>
+                                    )}
+                                </span>
+                                <span className="hidden lg:inline whitespace-nowrap">Đơn hàng</span>
+                            </Link>
+                        )}
+
+                        {moreMenuItems.length > 0 && (
+                            <Dropdown
+                                menu={{
+                                    items: moreMenuItems,
+                                    selectedKeys: [
+                                        location.pathname.startsWith('/staff')
+                                            ? '/staff/orders'
+                                            : location.pathname.startsWith('/admin')
+                                            ? '/admin'
+                                            : location.pathname,
+                                    ],
+                                    onClick: ({ key }) => navigate(key),
+                                }}
+                                placement="bottomCenter"
+                                trigger={['click', 'hover']}
+                            >
+                                <button
+                                    type="button"
+                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold shrink-0 outline-none focus:outline-none focus-visible:outline-none transition-colors duration-150 select-none cursor-pointer ${
+                                        isMoreActive
                                             ? 'bg-white text-sky-600 shadow-2xs font-bold border border-slate-200/60'
-                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/60'
+                                            : 'text-slate-600 hover:text-slate-900 hover:bg-white/60 border border-transparent'
                                     }`}
                                 >
-                                    <span className="relative inline-flex text-sm leading-none shrink-0">
-                                        <OrderedListOutlined />
-                                        {activeOrderCount > 0 && (
-                                            <span className="absolute -top-2 -right-2.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-500 px-1 text-[10px] font-bold text-white shadow-sm ring-2 ring-white animate-bounce">
-                                                {activeOrderCount > 9 ? '9+' : activeOrderCount}
-                                            </span>
-                                        )}
+                                    <span className="text-sm leading-none shrink-0">
+                                        <EllipsisOutlined />
                                     </span>
-                                    <span className="hidden lg:inline whitespace-nowrap">Đơn hàng</span>
-                                </LoadingLink>
-                                <NavItem to="/vouchers" icon={<TagOutlined />} label="Voucher" isActive={location.pathname === '/vouchers'} />
-                            </>
-                        )}
-
-                        {(isAdminRole(role) || isStaffRole(role)) && (
-                            <NavItem
-                                to="/staff/orders"
-                                icon={<CoffeeOutlined />}
-                                label="Staff"
-                                isActive={location.pathname.startsWith('/staff')}
-                                className="text-amber-700 hover:text-amber-800 hover:bg-amber-100/50"
-                            />
-                        )}
-
-                        {isAdminRole(role) && (
-                            <NavItem
-                                to="/admin"
-                                icon={<SettingOutlined />}
-                                label="Admin"
-                                isActive={location.pathname.startsWith('/admin')}
-                                className="text-sky-700 hover:text-sky-800 hover:bg-sky-100/50"
-                            />
+                                    <span className="hidden lg:inline whitespace-nowrap">Thêm</span>
+                                    <DownOutlined className="text-[9px] opacity-60" />
+                                </button>
+                            </Dropdown>
                         )}
                     </nav>
 

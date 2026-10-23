@@ -1,5 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit'
-import { fetchAllFeedbacks, toggleFeedbackVisibility, replyToFeedback } from '../../actions/admin/adminFeedbackAction'
+import { 
+    fetchAllFeedbacks, 
+    toggleFeedbackVisibility, 
+    replyToFeedback,
+    deleteReply,
+    deleteFeedback
+} from '../../actions/admin/adminFeedbackAction'
 
 const initialState = {
     feedbacks: [],
@@ -54,14 +60,51 @@ const adminFeedbackSlice = createSlice({
             })
             .addCase(replyToFeedback.fulfilled, (state, action) => {
                 state.actionLoading = false
-                const { id } = action.payload
-                // Usually we'd update the specific feedback's adminReply object here
-                // Or we can just let the component refetch the list
+                const { id, replyContent } = action.payload
+                const index = state.feedbacks.findIndex(f => f.feedbackId === id)
+                if (index !== -1) {
+                    state.feedbacks[index].isReplied = true
+                    state.feedbacks[index].adminReply = {
+                        ...(state.feedbacks[index].adminReply || {}),
+                        replyContent: replyContent,
+                        createdAt: new Date().toISOString(),
+                    }
+                }
             })
             .addCase(replyToFeedback.rejected, (state) => {
+                state.actionLoading = false
+            })
+            // Delete Reply
+            .addCase(deleteReply.pending, (state) => {
+                state.actionLoading = true
+            })
+            .addCase(deleteReply.fulfilled, (state, action) => {
+                state.actionLoading = false
+                const id = action.payload
+                const index = state.feedbacks.findIndex(f => f.feedbackId === id)
+                if (index !== -1) {
+                    state.feedbacks[index].isReplied = false
+                    state.feedbacks[index].adminReply = null
+                }
+            })
+            .addCase(deleteReply.rejected, (state) => {
+                state.actionLoading = false
+            })
+            // Delete Feedback
+            .addCase(deleteFeedback.pending, (state) => {
+                state.actionLoading = true
+            })
+            .addCase(deleteFeedback.fulfilled, (state, action) => {
+                state.actionLoading = false
+                const id = action.payload
+                state.feedbacks = state.feedbacks.filter(f => f.feedbackId !== id)
+                state.total = Math.max(0, state.total - 1)
+            })
+            .addCase(deleteFeedback.rejected, (state) => {
                 state.actionLoading = false
             })
     },
 })
 
 export default adminFeedbackSlice.reducer
+

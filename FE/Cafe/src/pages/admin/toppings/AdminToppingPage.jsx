@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Modal, Switch, Button, Upload } from 'antd'
+import { Modal, Switch, Upload, Button } from 'antd'
 import AdminTooltip from '../../../components/admin/common/AdminTooltip'
 import { EditOutlined, PlusOutlined, UploadOutlined, CoffeeOutlined } from '@ant-design/icons'
 import {
@@ -233,7 +233,7 @@ export default function AdminToppingPage() {
                 onCancel={closeModal}
                 footer={null}
                 centered
-                width={500}
+                width={520}
                 destroyOnClose
                 className="custom-admin-modal"
                 closeIcon={null}
@@ -273,8 +273,9 @@ export default function AdminToppingPage() {
                         }
 
                         return (
-                            <Form className="px-6 py-6 space-y-5 bg-white">
-                                <div className="flex flex-col items-center justify-center mb-6">
+                            <Form className="flex flex-col bg-white">
+                                <div className="px-5 py-4 space-y-3.5 max-h-[72vh] overflow-y-auto">
+                                    <div className="flex flex-col items-center justify-center mb-4">
                                     <div className="relative group cursor-pointer mb-3">
                                         <div className="h-28 w-28 overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 transition-all group-hover:border-emerald-500 group-hover:bg-emerald-50">
                                             {previewUrl ? (
@@ -371,8 +372,9 @@ export default function AdminToppingPage() {
                                         <span>⚠️ Vui lòng kiểm tra lại: {Object.values(errors).join(', ')}</span>
                                     </div>
                                 )}
+                                </div>
 
-                                <div className="flex justify-end gap-3 pt-6 mt-2">
+                                <div className="flex justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                                     <AppButton type="button" variant="ghost" onClick={closeModal}>
                                         Hủy bỏ
                                     </AppButton>

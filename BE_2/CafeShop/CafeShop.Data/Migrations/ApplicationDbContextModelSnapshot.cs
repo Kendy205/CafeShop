@@ -385,6 +385,10 @@ namespace CafeShop.Data.Migrations
                     b.Property<int>("AddressId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)");
+
                     b.Property<string>("CurrentStatus")
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");

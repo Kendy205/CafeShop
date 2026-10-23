@@ -90,7 +90,7 @@ namespace CafeShop.Service.Service.Users
             foreach (var file in files)
             {
                 // Validate size, extension if needed
-                uploadTasks.Add(_photoService.AddPhotoAsync(file));
+                uploadTasks.Add(_photoService.AddPhotoAsync(file, subFolder: "feedbacks"));
             }
 
             var results = await Task.WhenAll(uploadTasks);

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { calcLineTotal, formatVnd, itemDisplayName, toppingLabel } from '../../utils/helpers/format'
 import {
     ShoppingCartOutlined,
@@ -27,9 +28,21 @@ export default function OrderSummarySidebar({
     addressTab = 'saved',
     mapValid = false,
 }) {
+    const [showAllItems, setShowAllItems] = useState(false)
+    const [expandedToppings, setExpandedToppings] = useState({})
+
+    const toggleTopping = (key) => {
+        setExpandedToppings((prev) => ({
+            ...prev,
+            [key]: !prev[key],
+        }))
+    }
+
     const finalTotal = Math.max(0, subtotal + shippingFee - discountAmount)
     const totalQuantity = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0)
     const isFreeship = currentDistanceKm > 0 && shippingFee === 0 && !feeCalculating && !isShippingError
+
+    const visibleItems = showAllItems ? items : items.slice(0, 2)
 
     return (
         <aside className="sticky top-24 h-fit rounded-3xl border border-slate-200/90 bg-white p-5 shadow-lg shadow-slate-200/40 backdrop-blur-sm transition-all">
@@ -46,59 +59,135 @@ export default function OrderSummarySidebar({
                 </span>
             </div>
 
-            {/* ── Danh sách món ăn/đồ uống ── */}
-            <ul className="max-h-72 divide-y divide-slate-100/80 overflow-y-auto pr-1 text-sm scrollbar-thin scrollbar-thumb-slate-200">
-                {items.map((i, idx) => (
-                    <li key={i.cartItemId || idx} className="py-3 first:pt-0 last:pb-1">
-                        <div className="flex items-start justify-between gap-2.5">
-                            {/* Hình ảnh món */}
-                            {i.imageUrl ? (
-                                <img
-                                    src={i.imageUrl}
-                                    alt={itemDisplayName(i)}
-                                    className="h-10 w-10 shrink-0 rounded-lg object-cover bg-slate-100 border border-slate-200"
-                                />
-                            ) : (
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 border border-slate-200 text-lg">
-                                    ☕
+            {/* ── Danh sách món ăn/đồ uống (ẩn thanh cuộn xấu, hỗ trợ thu gọn) ── */}
+            <ul className="max-h-96 divide-y divide-slate-100/80 overflow-y-auto pr-1 text-sm no-scrollbar">
+                {visibleItems.map((i, idx) => {
+                    const itemKey = i.cartItemId || idx
+                    const isToppingExpanded = Boolean(expandedToppings[itemKey])
+
+                    const toppingSum = (i.toppings || []).reduce(
+                        (sum, t) => sum + Number(t.price ?? t.unitPrice ?? 0),
+                        0
+                    )
+                    const sizePrice =
+                        i.sizePrice != null && i.sizePrice !== ''
+                            ? Number(i.sizePrice)
+                            : i.basePrice != null && i.basePrice !== ''
+                            ? Number(i.basePrice)
+                            : i.unitPrice != null && i.unitPrice !== ''
+                            ? Math.max(0, Number(i.unitPrice) - toppingSum)
+                            : 0
+
+                    const itemTotal = Number(i.totalItemPrice ?? calcLineTotal(i))
+
+                    return (
+                        <li key={itemKey} className="py-3 first:pt-0 last:pb-1">
+                            {/* Header món: Ảnh + Tên món + Số lượng */}
+                            <div className="flex items-start gap-2.5">
+                                {i.imageUrl ? (
+                                    <img
+                                        src={i.imageUrl}
+                                        alt={itemDisplayName(i)}
+                                        className="h-10 w-10 shrink-0 rounded-lg object-cover bg-slate-100 border border-slate-200"
+                                    />
+                                ) : (
+                                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 border border-slate-200 text-lg">
+                                        ☕
+                                    </div>
+                                )}
+                                <div className="flex-1 min-w-0">
+                                    <p className="font-semibold text-slate-800 text-sm leading-snug truncate">
+                                        {itemDisplayName(i)}
+                                        <span className="ml-1.5 inline-block rounded-md bg-sky-50 px-1.5 py-0.2 text-xs font-bold text-sky-800">
+                                            ×{i.quantity}
+                                        </span>
+                                    </p>
+
+                                    {/* 1. Giá của size */}
+                                    <div className="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+                                        <span>
+                                            Size: <span className="font-semibold text-slate-700">{i.sizeName || 'Tiêu chuẩn'}</span>
+                                        </span>
+                                        <span className="font-semibold text-slate-700">
+                                            {formatVnd(sizePrice)}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* 2. Giá của topping (hỗ trợ thu gọn/mở rộng gọn gàng) */}
+                            {i.toppings?.length > 0 && (
+                                <div className="mt-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleTopping(itemKey)}
+                                        className="flex items-center justify-between w-full rounded-xl bg-slate-50/90 px-2.5 py-1 text-[11px] text-slate-600 hover:bg-slate-100 transition-colors border border-slate-100 cursor-pointer"
+                                    >
+                                        <span className="font-medium text-slate-700 flex items-center gap-1">
+                                            <span>Topping ({i.toppings.length})</span>
+                                            <span className="text-sky-800 font-semibold">(+{formatVnd(toppingSum)})</span>
+                                        </span>
+                                        <span className="text-[10px] text-slate-400 font-bold flex items-center gap-1">
+                                            <span>{isToppingExpanded ? 'Thu gọn' : 'Chi tiết'}</span>
+                                            <span className="text-[8px]">{isToppingExpanded ? '▲' : '▼'}</span>
+                                        </span>
+                                    </button>
+
+                                    {isToppingExpanded && (
+                                        <ul className="mt-1.5 space-y-1 rounded-2xl bg-slate-50/80 p-2 text-[11px] text-slate-500 border border-slate-100">
+                                            {i.toppings.map((t, tIdx) => {
+                                                const topPrice = Number(t.price ?? t.unitPrice ?? 0)
+                                                return (
+                                                    <li key={tIdx} className="flex items-center justify-between gap-1.5">
+                                                        <div className="flex items-center gap-1.5 min-w-0">
+                                                            <span className="text-sky-700 font-medium">+</span>
+                                                            {t.imageUrl && (
+                                                                <img
+                                                                    src={t.imageUrl}
+                                                                    alt={toppingLabel(t)}
+                                                                    className="h-4 w-4 shrink-0 rounded-full object-cover bg-slate-100 border border-slate-200"
+                                                                />
+                                                            )}
+                                                            <span className="truncate">{toppingLabel(t)}</span>
+                                                        </div>
+                                                        <span className="shrink-0 font-medium text-sky-800">
+                                                            +{formatVnd(topPrice)}
+                                                        </span>
+                                                    </li>
+                                                )
+                                            })}
+                                        </ul>
+                                    )}
                                 </div>
                             )}
-                            <div className="flex-1">
-                                <p className="font-semibold text-slate-800 text-sm leading-snug">
-                                    {itemDisplayName(i)}
-                                    <span className="ml-1.5 inline-block rounded-md bg-sky-50 px-1.5 py-0.2 text-xs font-bold text-sky-800">
-                                        ×{i.quantity}
-                                    </span>
-                                </p>
-                                <p className="mt-0.5 text-[11px] font-medium text-slate-500">
-                                    Size: <span className="font-semibold text-slate-700">{i.sizeName || 'Tiêu chuẩn'}</span>
-                                </p>
-                            </div>
-                            <span className="shrink-0 font-bold text-slate-800 text-sm">
-                                {formatVnd(i.totalItemPrice ?? calcLineTotal(i))}
-                            </span>
-                        </div>
 
-                        {i.toppings?.length > 0 && (
-                            <ul className="mt-1 space-y-0.5 rounded-2xl bg-slate-50/80 p-1.5 text-[11px] text-slate-500 border border-slate-100">
-                                {i.toppings.map((t, tIdx) => (
-                                    <li key={tIdx} className="flex items-center gap-1.5">
-                                        <span className="text-sky-700 font-medium">+</span>
-                                        {t.imageUrl && (
-                                            <img
-                                                src={t.imageUrl}
-                                                alt={toppingLabel(t)}
-                                                className="h-4 w-4 shrink-0 rounded-full object-cover bg-slate-100 border border-slate-200"
-                                            />
-                                        )}
-                                        <span>{toppingLabel(t)}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </li>
-                ))}
+                            {/* 3. Tổng tiền của mỗi item */}
+                            <div className="mt-2 flex items-baseline justify-between border-t border-dashed border-slate-100 pt-1.5 text-xs">
+                                <span className="text-slate-500 font-medium">
+                                    Tổng tiền món{i.quantity > 1 ? ` (${i.quantity} ly)` : ''}:
+                                </span>
+                                <span className="font-bold text-slate-800 text-sm">
+                                    {formatVnd(itemTotal)}
+                                </span>
+                            </div>
+                        </li>
+                    )
+                })}
             </ul>
+
+            {/* Nút Xem thêm / Thu gọn danh sách món khi có > 2 sản phẩm */}
+            {items.length > 2 && (
+                <button
+                    type="button"
+                    onClick={() => setShowAllItems(!showAllItems)}
+                    className="mt-2.5 w-full flex items-center justify-center gap-1.5 py-1.5 text-xs font-bold text-sky-800 hover:text-sky-950 bg-sky-50/80 hover:bg-sky-100 rounded-xl transition-all border border-sky-100 cursor-pointer"
+                >
+                    <span>{showAllItems ? 'Thu gọn danh sách món' : `Xem thêm ${items.length - 2} món khác`}</span>
+                    <span className="text-[9px]">
+                        {showAllItems ? '▲' : '▼'}
+                    </span>
+                </button>
+            )}
 
             {/* ── Khối chi tiết thanh toán ── */}
             <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3.5 text-sm">

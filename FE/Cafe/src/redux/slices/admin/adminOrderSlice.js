@@ -3,6 +3,7 @@ import {
     fetchAdminOrders,
     fetchAdminOrderDetail,
     updateAdminOrderStatus,
+    fetchAdminOrderHistory,
 } from '../../actions/admin/adminOrderAction'
 import { normalizePagedResult } from '../../../utils/helpers/api'
 
@@ -13,11 +14,14 @@ const initialState = {
     page: 1,
     pageSize: 10,
     detail: null,
+    orderHistory: [],
     loading: false,
     detailLoading: false,
+    historyLoading: false,
     updating: false,
     error: null,
     detailError: null,
+    historyError: null,
 }
 
 const adminOrderSlice = createSlice({
@@ -27,6 +31,8 @@ const adminOrderSlice = createSlice({
         clearAdminOrderDetail: (state) => {
             state.detail = null
             state.detailError = null
+            state.orderHistory = []
+            state.historyError = null
         },
         updateRealtimeOrder: (state, action) => {
             const data = action.payload
@@ -123,6 +129,20 @@ const adminOrderSlice = createSlice({
             .addCase(updateAdminOrderStatus.rejected, (state, action) => {
                 state.updating = false
                 state.detailError = action.payload
+            })
+
+            // ── fetchAdminOrderHistory ────────────────────────────────────
+            .addCase(fetchAdminOrderHistory.pending, (state) => {
+                state.historyLoading = true
+                state.historyError = null
+            })
+            .addCase(fetchAdminOrderHistory.fulfilled, (state, action) => {
+                state.historyLoading = false
+                state.orderHistory = Array.isArray(action.payload) ? action.payload : []
+            })
+            .addCase(fetchAdminOrderHistory.rejected, (state, action) => {
+                state.historyLoading = false
+                state.historyError = action.payload
             })
     },
 })

@@ -4,6 +4,7 @@ using CafeShop.DTO.Order.Responses;
 using CafeShop.DTO.Notifications;
 using CafeShop.Model;
 using CafeShop.Service.Helpers;
+using CafeShop.Service.IService;
 using CafeShop.Service.IService.Admin;
 using CafeShop.Service.IService.Notifications;
 using CafeShop.Service.IService.Users;
@@ -21,13 +22,37 @@ namespace CafeShop.Service.Service.Admin
         private readonly IMapper _mapper;
         private readonly ISignalRService _signalRService;
         private readonly IOrderStatusHistoryService _historyService;
+        private readonly IRedisCacheService _redisCache;
 
-        public AdminOrderService(IUnitOfWork unitOfWork, IMapper mapper, ISignalRService signalRService, IOrderStatusHistoryService historyService)
+        public AdminOrderService(
+            IUnitOfWork unitOfWork,
+            IMapper mapper,
+            ISignalRService signalRService,
+            IOrderStatusHistoryService historyService,
+            IRedisCacheService redisCache)
         {
             _unitOfWork = unitOfWork;
             _mapper = mapper;
             _signalRService = signalRService;
             _historyService = historyService;
+            _redisCache = redisCache;
+        }
+
+        private async Task InvalidateProductsCacheAsync(IEnumerable<int>? productIds)
+        {
+            if (productIds == null) return;
+            try
+            {
+                foreach (var productId in productIds.Distinct())
+                {
+                    await _redisCache.RemoveAsync($"cafeshop:products:id:{productId}");
+                }
+                await _redisCache.BumpVersionAsync("products:ver");
+            }
+            catch
+            {
+                // Tránh lỗi cache ảnh hưởng luồng chính
+            }
         }
 
         public async Task<PagedResult<OrderResponseDto>> GetAllOrdersAsync(int pageNumber, int pageSize, string? status = null, DateTime? startDate = null, DateTime? endDate = null, string? keyword = null)
@@ -47,7 +72,7 @@ namespace CafeShop.Service.Service.Admin
                 keyword: keyword,
                 pageNumber: pageNumber,
                 pageSize: pageSize,
-                includeProperties: "User,Address"
+                includeProperties: "User,Address,Payments,StatusHistories"
             );
             var items = _mapper.Map<List<OrderResponseDto>>(orders);
 
@@ -77,7 +102,7 @@ namespace CafeShop.Service.Service.Admin
 
             var orders = await _unitOfWork.Order.GetAllAsync(
                 filter: filter,
-                includeProperties: "User,Address",
+                includeProperties: "User,Address,Payments,StatusHistories",
                 pageSize: pageSize,
                 pageNumber: pageNumber,
                 orderBy: q => q.OrderByDescending(o => o.OrderDate)
@@ -99,13 +124,22 @@ namespace CafeShop.Service.Service.Admin
         {
             var order = await _unitOfWork.Order.GetFirstOrDefaultAsync(
                 o => o.OrderId == orderId,
-                includeProperties: "OrderDetails.Product,OrderDetails.Size,OrderDetails.OrderDetailToppings.Topping,OrderDetails.Feedbacks,User,Address"
+                includeProperties: "OrderDetails.Product,OrderDetails.Size,OrderDetails.OrderDetailToppings.Topping,OrderDetails.Feedbacks,User,Address,Payments,StatusHistories"
             );
 
             if (order == null)
                 throw new ArgumentException("Không tìm thấy đơn hàng!");
 
             return _mapper.Map<OrderResponseDto>(order);
+        }
+
+        public async Task<List<OrderStatusHistoryDto>> GetOrderHistoriesAsync(int orderId)
+        {
+            var order = await _unitOfWork.Order.GetFirstOrDefaultAsync(o => o.OrderId == orderId);
+            if (order == null)
+                throw new ArgumentException("Không tìm thấy đơn hàng!");
+
+            return await _historyService.GetOrderHistoryAsync(orderId);
         }
 
         public async Task UpdateOrderStatusAsync(int adminId, int orderId, string newStatus, string? cancelReason = null)
@@ -160,9 +194,7 @@ namespace CafeShop.Service.Service.Admin
 
                     if (!string.IsNullOrWhiteSpace(cancelReason))
                     {
-                        order.Note = string.IsNullOrWhiteSpace(order.Note)
-                            ? $"[Lý do hủy: {cancelReason}]"
-                            : $"{order.Note} | [Lý do hủy: {cancelReason}]";
+                        order.CancelReason = cancelReason.Trim();
                     }
                 }
 
@@ -199,6 +231,11 @@ namespace CafeShop.Service.Service.Admin
                 await _unitOfWork.SaveAsync();
                 await transaction.CommitAsync();
 
+                if (newStatus == OrderStatus.Cancelled)
+                {
+                    await InvalidateProductsCacheAsync(order.OrderDetails?.Select(d => d.ProductId));
+                }
+
                 try
                 {
                     // 1. Thông báo riêng cho khách hàng
@@ -223,6 +260,7 @@ namespace CafeShop.Service.Service.Admin
                         OrderStatus = newStatus,
                         Message = staffMsg,
                         NotificationType = NotificationTypes.OrderStatusChanged,
+                        CancelReason = cancelReason,
                         ActionUserId = adminId,
                         ActionUserName = actionUserName,
                         CreatedAt = DateTimeHelper.VietnamNow

@@ -4,6 +4,6 @@ namespace CafeShop.Uitls
     {
         public const string COD = "COD";
         public const string VNPAY = "VNPAY";
-        public const string MOMO = "MOMO";
+        //public const string MOMO = "MOMO";
     }
 }

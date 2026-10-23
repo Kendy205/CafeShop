@@ -15,6 +15,18 @@ export default function CartItem({ item, submitting, onUpdateQty, onRemoveItem }
     const isOutOfStock = stock !== null && stock <= 0
     const canIncrease = stock === null || item.quantity < stock
 
+    const toppingSum = (item.toppings || []).reduce(
+        (sum, t) => sum + Number(t.price ?? t.unitPrice ?? 0),
+        0
+    )
+    const sizePrice = item.sizePrice != null && item.sizePrice !== ''
+        ? Number(item.sizePrice)
+        : item.basePrice != null && item.basePrice !== ''
+        ? Number(item.basePrice)
+        : item.unitPrice != null && item.unitPrice !== ''
+        ? Math.max(0, Number(item.unitPrice) - toppingSum)
+        : 0
+
     return (
         <div
             className={`relative overflow-hidden rounded-3xl border bg-white p-4 transition-all duration-200 shadow-xs ${
@@ -58,11 +70,11 @@ export default function CartItem({ item, submitting, onUpdateQty, onRemoveItem }
                             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                                 {item.sizeName ? (
                                     <span className="rounded-md bg-sky-100/70 px-2 py-0.5 font-semibold text-sky-900">
-                                        Size: {item.sizeName}
+                                        Size: {item.sizeName}{sizePrice > 0 ? ` · ${formatVnd(sizePrice)}` : ''}
                                     </span>
                                 ) : (
                                     <span className="rounded-md bg-slate-100 px-2 py-0.5 text-slate-500">
-                                        Tiêu chuẩn
+                                        Tiêu chuẩn{sizePrice > 0 ? ` · ${formatVnd(sizePrice)}` : ''}
                                     </span>
                                 )}
 

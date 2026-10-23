@@ -322,7 +322,7 @@ export default function AdminNewsPage() {
                 onCancel={closeModal}
                 footer={null}
                 centered
-                width={720}
+                width={740}
                 destroyOnClose
                 className="custom-admin-modal"
                 closeIcon={null}
@@ -365,7 +365,8 @@ export default function AdminNewsPage() {
                         }
 
                         return (
-                            <Form className="px-6 py-6 space-y-5 bg-white max-h-[75vh] overflow-y-auto no-scrollbar">
+                            <Form className="flex flex-col bg-white">
+                                <div className="px-5 py-4 space-y-4 max-h-[72vh] overflow-y-auto custom-scrollbar">
                                 {/* ── Image upload ── */}
                                 <div className="flex flex-col items-center justify-center mb-2">
                                     <div className="relative group cursor-pointer">
@@ -462,8 +463,9 @@ export default function AdminNewsPage() {
                                         )}
                                     </div>
                                 </div>
+                                </div>
 
-                                <div className="flex justify-end gap-3 pt-6 mt-2 border-t border-slate-100">
+                                <div className="flex justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                                     <AppButton type="button" variant="ghost" onClick={closeModal}>
                                         Hủy bỏ
                                     </AppButton>

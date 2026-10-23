@@ -1,6 +1,6 @@
-import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Button, Checkbox, message, Modal, Select, Upload, Switch } from 'antd'
+import { Button, Checkbox, Modal, Select, Upload, Switch } from 'antd'
 import { PictureOutlined, UploadOutlined, CoffeeOutlined } from '@ant-design/icons'
 import {
     createAdminProduct,
@@ -11,7 +11,7 @@ import AdminModalBanner from '../common/AdminModalBanner'
 import AppButton from '../../common/AppButton'
 import { Formik, Form, Field } from 'formik'
 import * as Yup from 'yup'
-import { AppToast, AppConfirm } from '../../common/AppNotification'
+import { AppToast } from '../../common/AppNotification'
 
 
 const productSchema = Yup.object().shape({
@@ -40,7 +40,13 @@ export default function ProductFormModal({
 }) {
     const dispatch = useDispatch()
     const submitting = useSelector((s) => s.admin.product.submitting)
-    const [previewUrl, setPreviewUrl] = useState('')
+    const [previewUrl, setPreviewUrl] = useState(editingItem?.imageUrl || '')
+    const [prevItem, setPrevItem] = useState(editingItem)
+
+    if (editingItem !== prevItem) {
+        setPrevItem(editingItem)
+        setPreviewUrl(editingItem?.imageUrl || '')
+    }
 
     const initialValues = useMemo(() => {
         const matchedCategory = categories.find((c) => c.name === editingItem?.categoryName)
@@ -90,12 +96,6 @@ export default function ProductFormModal({
         reader.readAsDataURL(file)
     }, [])
 
-    useEffect(() => {
-        if (open) {
-            setPreviewUrl(editingItem?.imageUrl || '')
-        }
-    }, [open, editingItem])
-
     const handleSubmit = async (values) => {
         const formData = buildProductFormData(values, values.sizes, values.toppingIds)
         if (!formData) return
@@ -131,7 +131,7 @@ export default function ProductFormModal({
             onCancel={onClose}
             footer={null}
             centered
-            width={700}
+            width={740}
             destroyOnClose
             className="custom-admin-modal"
             closeIcon={null}
@@ -152,7 +152,8 @@ export default function ProductFormModal({
             >
                 {({ values, errors, touched, setFieldValue }) => {
                     return (
-                        <Form className="px-6 py-6 space-y-6 max-h-[70vh] overflow-y-auto bg-white custom-scrollbar">
+                        <Form className="flex flex-col bg-white">
+                            <div className="px-5 py-4 space-y-4 max-h-[74vh] overflow-y-auto custom-scrollbar">
                             <div className="flex flex-col items-center justify-center mb-2">
                                 <div className="relative group cursor-pointer mb-2">
                                     <div className="h-32 w-32 overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 transition-all group-hover:border-cyan-500 group-hover:bg-cyan-50">
@@ -355,8 +356,9 @@ export default function ProductFormModal({
                                     Vui lòng kiểm tra lại các trường thông tin: {Object.values(errors).join(', ')}
                                 </div>
                             )}
+                            </div>
 
-                            <div className="flex justify-end gap-3 pt-6 border-t border-slate-100">
+                            <div className="flex justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                                 <AppButton type="button" variant="ghost" onClick={onClose}>
                                     Hủy bỏ
                                 </AppButton>

@@ -44,5 +44,80 @@ namespace CafeShop.Data.Repository.IMP
         {
             return await dbSet.AnyAsync(f => f.OrderDetailId == orderDetailId);
         }
+
+        public async Task<(IEnumerable<Feedback> Feedbacks, int TotalCount)> GetAdminFeedbacksWithPagingAsync(
+            int? productId,
+            int? rating,
+            bool? isVisible,
+            bool? hasImages,
+            bool? isReplied,
+            string? sortBy,
+            int pageNumber,
+            int pageSize)
+        {
+            var query = dbSet.AsNoTracking()
+                .Include(f => f.Product)
+                .Include(f => f.User)
+                .Include(f => f.OrderDetail)
+                    .ThenInclude(od => od!.Size)
+                .Include(f => f.FeedbackImages)
+                .Include(f => f.FeedbackReply)
+                .AsQueryable();
+
+            if (productId.HasValue)
+                query = query.Where(f => f.ProductId == productId.Value);
+
+            if (rating.HasValue)
+                query = query.Where(f => f.Rating == rating.Value);
+
+            if (isVisible.HasValue)
+                query = query.Where(f => f.IsVisible == isVisible.Value);
+
+            if (hasImages.HasValue)
+            {
+                if (hasImages.Value)
+                    query = query.Where(f => f.FeedbackImages != null && f.FeedbackImages.Any());
+                else
+                    query = query.Where(f => f.FeedbackImages == null || !f.FeedbackImages.Any());
+            }
+
+            if (isReplied.HasValue)
+            {
+                if (isReplied.Value)
+                    query = query.Where(f => f.FeedbackReply != null);
+                else
+                    query = query.Where(f => f.FeedbackReply == null);
+            }
+
+            query = sortBy?.ToLower() switch
+            {
+                "oldest" => query.OrderBy(f => f.CreatedAt),
+                "highest" => query.OrderByDescending(f => f.Rating).ThenByDescending(f => f.CreatedAt),
+                "lowest" => query.OrderBy(f => f.Rating).ThenByDescending(f => f.CreatedAt),
+                _ => query.OrderByDescending(f => f.CreatedAt)
+            };
+
+            int totalCount = await query.CountAsync();
+
+            var items = await query
+                .Skip((pageNumber - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
+        }
+
+        public async Task<Feedback?> GetFeedbackWithDetailsAsync(int feedbackId)
+        {
+            return await dbSet.AsNoTracking()
+                .Include(f => f.Product)
+                .Include(f => f.User)
+                .Include(f => f.OrderDetail)
+                    .ThenInclude(od => od!.Size)
+                .Include(f => f.FeedbackImages)
+                .Include(f => f.FeedbackReply)
+                    .ThenInclude(r => r!.AdminUser)
+                .FirstOrDefaultAsync(f => f.FeedbackId == feedbackId);
+        }
     }
 }

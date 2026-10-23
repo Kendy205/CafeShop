@@ -138,7 +138,7 @@ const orderSlice = createSlice({
                 state.cancelling = false
                 const cancelledId = action.payload
                 state.myOrders = state.myOrders.map((o) =>
-                    o.orderId === cancelledId ? { ...o, currentStatus: 'Cancelled' } : o
+                    o.orderId === cancelledId ? { ...o, currentStatus: 'CANCELLED' } : o
                 )
             })
             .addCase(cancelOrder.rejected, (state, action) => {

@@ -38,17 +38,20 @@ namespace CafeShop.Service.Service.Admin
         {
             var topping = _mapper.Map<Topping>(request);
             
+            await _unitOfWork.Topping.AddAsync(topping);
+            await _unitOfWork.SaveAsync();
+
             if (request.ImageFile != null && request.ImageFile.Length > 0)
             {
-                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile);
+                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile, subFolder: "toppings", publicId: $"topping_{topping.ToppingId}");
                 if (uploadResult.Error != null)
                     throw new Exception($"Lỗi tải ảnh lên hệ thống: {uploadResult.Error.Message}");
                     
                 topping.ImageUrl = uploadResult.SecureUrl.AbsoluteUri;
+                _unitOfWork.Topping.Update(topping);
+                await _unitOfWork.SaveAsync();
             }
 
-            await _unitOfWork.Topping.AddAsync(topping);
-            await _unitOfWork.SaveAsync();
             return _mapper.Map<ToppingDto>(topping);
         }
 
@@ -61,7 +64,7 @@ namespace CafeShop.Service.Service.Admin
 
             if (request.ImageFile != null && request.ImageFile.Length > 0)
             {
-                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile);
+                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile, subFolder: "toppings", publicId: $"topping_{id}");
                 if (uploadResult.Error != null)
                     throw new Exception($"Lỗi tải ảnh lên hệ thống: {uploadResult.Error.Message}");
                     

@@ -38,3 +38,15 @@ export const updateAdminOrderStatus = createAsyncThunk(
     }
 )
 
+export const fetchAdminOrderHistory = createAsyncThunk(
+    'adminOrder/fetchHistory',
+    async (orderId, { rejectWithValue }) => {
+        try {
+            const res = await adminOrderService.getOrderHistory(orderId)
+            return unwrapApi(res)
+        } catch (error) {
+            return rejectWithValue(pickErrorMessage(error, 'Không tải được lịch sử thay đổi đơn hàng'))
+        }
+    }
+)
+

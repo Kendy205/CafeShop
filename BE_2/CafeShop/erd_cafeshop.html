@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sơ đồ ERD CafeShop (Đen Trắng - Chữ To Rõ)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #ffffff;
+      color: #000000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      padding: 30px;
+      overflow-x: auto;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .header p {
+      font-size: 14px;
+      color: #444;
+      margin-top: 6px;
+    }
+    .canvas-container {
+      position: relative;
+      width: 1760px;
+      height: 1220px;
+      margin: 0 auto;
+      border: 1px solid #ddd;
+      background: #fafafa;
+    }
+    svg.lines-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .table-card {
+      position: absolute;
+      background: #ffffff;
+      border: 2px solid #000000;
+      border-radius: 4px;
+      box-shadow: 2px 3px 0px rgba(0,0,0,0.15);
+      z-index: 2;
+      overflow: hidden;
+    }
+    .table-header {
+      background: #f0f0f0;
+      border-bottom: 2px solid #000000;
+      font-weight: bold;
+      font-size: 15px;
+      text-align: center;
+      padding: 7px 10px;
+      letter-spacing: 0.3px;
+    }
+    .table-body {
+      padding: 6px 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+    .pk {
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    .fk {
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <h1>Mô Hình Thực Thể Liên Kết (ERD) - Hệ Thống CafeShop (23 Bảng)</h1>
+    <p>Định dạng đen trắng chuẩn báo cáo in ấn - Bảng và chữ phóng to rõ ràng - Đã loại bỏ hoàn toàn News</p>
+  </div>
+
+  <div class="canvas-container">
+    <!-- SVG CHỨA CÁC ĐƯỜNG KẾT NỐI (DÂY NỐI GỌN GÀNG, KHÔNG CÓ CHỮ TRÊN DÂY) -->
+    <svg class="lines-layer" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="dot" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6">
+          <circle cx="5" cy="5" r="4" fill="#000000" />
+        </marker>
+        <marker id="arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#000000" />
+        </marker>
+      </defs>
+
+      <g stroke="#000000" stroke-width="1.8" fill="none">
+        <!-- users -> user_roles -->
+        <path d="M 140 260 L 140 310" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- roles -> user_roles -->
+        <path d="M 280 345 L 210 345" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- roles -> role_permissions -->
+        <path d="M 370 395 L 370 470" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- permissions -> role_permissions -->
+        <path d="M 370 660 L 370 575" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- users -> addresses -->
+        <path d="M 140 260 L 140 760" marker-start="url(#dot)" marker-end="url(#arrow)" />
+
+        <!-- users -> carts -->
+        <path d="M 230 150 L 520 150" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- carts -> cart_items -->
+        <path d="M 620 235 L 620 330" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- cart_items -> cart_item_toppings -->
+        <path d="M 620 540 L 620 620" marker-start="url(#dot)" marker-end="url(#arrow)" />
+
+        <!-- users -> orders -->
+        <path d="M 230 200 L 980 200" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- addresses -> orders -->
+        <path d="M 230 840 L 920 840 L 920 300 L 980 300" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- orders -> order_details -->
+        <path d="M 1100 480 L 1100 570" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- order_details -> order_detail_toppings -->
+        <path d="M 1100 780 L 1100 860" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- orders -> payments -->
+        <path d="M 1220 260 L 1420 260" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- orders -> order_status_histories -->
+        <path d="M 980 430 L 940 430 L 940 1020 L 980 1020" marker-start="url(#dot)" marker-end="url(#arrow)" />
+
+        <!-- vouchers -> orders -->
+        <path d="M 1520 170 L 1520 140 L 1140 140 L 1140 180" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- vouchers -> user_vouchers -->
+        <path d="M 1520 355 L 1520 420" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- users -> user_vouchers -->
+        <path d="M 230 100 L 1400 100 L 1400 470 L 1420 470" marker-start="url(#dot)" marker-end="url(#arrow)" />
+
+        <!-- products -> cart_items -->
+        <path d="M 620 900 L 620 540" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- products -> order_details -->
+        <path d="M 720 970 L 880 970 L 880 670 L 980 670" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- categories -> products -->
+        <path d="M 770 1140 L 670 1140 L 670 1110" marker-start="url(#dot)" marker-end="url(#arrow)" />
+
+        <!-- products -> product_sizes -->
+        <path d="M 520 960 L 440 960" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- sizes -> product_sizes -->
+        <path d="M 370 1110 L 370 1030" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- sizes -> cart_items -->
+        <path d="M 310 1140 L 270 1140 L 270 450 L 520 450" marker-start="url(#dot)" marker-end="url(#arrow)" />
+
+        <!-- products -> product_toppings -->
+        <path d="M 520 1030 L 470 1030 L 470 1150" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- toppings -> product_toppings -->
+        <path d="M 220 1160 L 390 1160" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- toppings -> cart_item_toppings -->
+        <path d="M 120 1080 L 120 690 L 520 690" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- toppings -> order_detail_toppings -->
+        <path d="M 220 1200 L 860 1200 L 860 920 L 980 920" marker-start="url(#dot)" marker-end="url(#arrow)" />
+
+        <!-- products -> feedbacks -->
+        <path d="M 720 1040 L 1420 1040" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- users -> feedbacks -->
+        <path d="M 90 260 L 90 1200 L 1400 1200 L 1400 1100 L 1420 1100" marker-start="url(#dot)" marker-end="url(#arrow)" />
+        <!-- order_details -> feedbacks -->
+        <path d="M 1220 700 L 1380 700 L 1380 1060 L 1420 1060" marker-start="url(#dot)" marker-end="url(#arrow)" />
+      </g>
+    </svg>
+
+    <!-- ================= CỘT 1: TÀI KHOẢN, PHÂN QUYỀN & ĐỊA CHỈ ================= -->
+
+    <!-- users -->
+    <div class="table-card" style="left: 40px; top: 60px; width: 190px;">
+      <div class="table-header">users</div>
+      <div class="table-body">
+        <div class="pk">● UserId : int [PK]</div>
+        <div>Username : varchar</div>
+        <div>PasswordHash : varchar</div>
+        <div>FullName : varchar</div>
+        <div>PhoneNumber : varchar</div>
+        <div>Email : varchar</div>
+        <div>IsActive : boolean</div>
+        <div>CreatedAt : datetime</div>
+      </div>
+    </div>
+
+    <!-- user_roles -->
+    <div class="table-card" style="left: 40px; top: 310px; width: 170px;">
+      <div class="table-header">user_roles</div>
+      <div class="table-body">
+        <div class="pk fk">● UserId : int [PK,FK]</div>
+        <div class="pk fk">● RoleId : int [PK,FK]</div>
+      </div>
+    </div>
+
+    <!-- roles -->
+    <div class="table-card" style="left: 280px; top: 295px; width: 180px;">
+      <div class="table-header">roles</div>
+      <div class="table-body">
+        <div class="pk">● RoleId : int [PK]</div>
+        <div>Name : varchar</div>
+        <div>Description : varchar</div>
+      </div>
+    </div>
+
+    <!-- role_permissions -->
+    <div class="table-card" style="left: 270px; top: 470px; width: 200px;">
+      <div class="table-header">role_permissions</div>
+      <div class="table-body">
+        <div class="pk fk">● RoleId : int [PK,FK]</div>
+        <div class="pk fk">● PermissionId : int [PK,FK]</div>
+      </div>
+    </div>
+
+    <!-- permissions -->
+    <div class="table-card" style="left: 270px; top: 660px; width: 200px;">
+      <div class="table-header">permissions</div>
+      <div class="table-body">
+        <div class="pk">● PermissionId : int [PK]</div>
+        <div>Code : varchar</div>
+        <div>Module : varchar</div>
+        <div>Description : varchar</div>
+      </div>
+    </div>
+
+    <!-- addresses -->
+    <div class="table-card" style="left: 40px; top: 760px; width: 190px;">
+      <div class="table-header">addresses</div>
+      <div class="table-body">
+        <div class="pk">● AddressId : int [PK]</div>
+        <div class="fk">○ UserId : int [FK]</div>
+        <div>RecipientName : varchar</div>
+        <div>Phone : varchar</div>
+        <div>FullAddress : varchar</div>
+        <div>Latitude : double</div>
+        <div>Longitude : double</div>
+        <div>IsDefault : boolean</div>
+      </div>
+    </div>
+
+    <!-- ================= CỘT 2: GIỎ HÀNG & THỰC ĐƠN ================= -->
+
+    <!-- carts -->
+    <div class="table-card" style="left: 520px; top: 120px; width: 200px;">
+      <div class="table-header">carts</div>
+      <div class="table-body">
+        <div class="pk">● CartId : int [PK]</div>
+        <div class="fk">○ UserId : int [FK]</div>
+        <div>Status : varchar</div>
+        <div>CreatedAt : datetime</div>
+      </div>
+    </div>
+
+    <!-- cart_items -->
+    <div class="table-card" style="left: 520px; top: 330px; width: 200px;">
+      <div class="table-header">cart_items</div>
+      <div class="table-body">
+        <div class="pk">● CartItemId : int [PK]</div>
+        <div class="fk">○ CartId : int [FK]</div>
+        <div class="fk">○ ProductId : int [FK]</div>
+        <div class="fk">○ SizeId : int [FK]</div>
+        <div>Quantity : int</div>
+        <div>UnitPrice : decimal</div>
+      </div>
+    </div>
+
+    <!-- cart_item_toppings -->
+    <div class="table-card" style="left: 520px; top: 620px; width: 200px;">
+      <div class="table-header">cart_item_toppings</div>
+      <div class="table-body">
+        <div class="pk">● Id : int [PK]</div>
+        <div class="fk">○ CartItemId : int [FK]</div>
+        <div class="fk">○ ToppingId : int [FK]</div>
+        <div>Quantity : int</div>
+        <div>UnitPrice : decimal</div>
+      </div>
+    </div>
+
+    <!-- products -->
+    <div class="table-card" style="left: 520px; top: 900px; width: 200px;">
+      <div class="table-header">products</div>
+      <div class="table-body">
+        <div class="pk">● ProductId : int [PK]</div>
+        <div class="fk">○ CategoryId : int [FK]</div>
+        <div>Name : varchar</div>
+        <div>BasePrice : decimal</div>
+        <div>StockQuantity : int</div>
+        <div>IsAvailable : boolean</div>
+      </div>
+    </div>
+
+    <!-- categories -->
+    <div class="table-card" style="left: 770px; top: 1090px; width: 170px;">
+      <div class="table-header">categories</div>
+      <div class="table-body">
+        <div class="pk">● CategoryId : int [PK]</div>
+        <div>Name : varchar</div>
+        <div>Description : varchar</div>
+      </div>
+    </div>
+
+    <!-- product_sizes -->
+    <div class="table-card" style="left: 290px; top: 930px; width: 150px;">
+      <div class="table-header">product_sizes</div>
+      <div class="table-body">
+        <div class="pk fk">● ProductId [PK,FK]</div>
+        <div class="pk fk">● SizeId [PK,FK]</div>
+        <div>Price : decimal</div>
+        <div>StockQuantity : int</div>
+      </div>
+    </div>
+
+    <!-- sizes -->
+    <div class="table-card" style="left: 310px; top: 1110px; width: 120px;">
+      <div class="table-header">sizes</div>
+      <div class="table-body">
+        <div class="pk">● SizeId : int [PK]</div>
+        <div>Name : varchar</div>
+      </div>
+    </div>
+
+    <!-- product_toppings -->
+    <div class="table-card" style="left: 390px; top: 1130px; width: 170px;">
+      <div class="table-header">product_toppings</div>
+      <div class="table-body">
+        <div class="pk fk">● ProductId [PK,FK]</div>
+        <div class="pk fk">● ToppingId [PK,FK]</div>
+      </div>
+    </div>
+
+    <!-- toppings -->
+    <div class="table-card" style="left: 40px; top: 1080px; width: 180px;">
+      <div class="table-header">toppings</div>
+      <div class="table-body">
+        <div class="pk">● ToppingId : int [PK]</div>
+        <div>Name : varchar</div>
+        <div>Price : decimal</div>
+        <div>Unit : varchar</div>
+        <div>StockQuantity : int</div>
+        <div>IsAvailable : boolean</div>
+      </div>
+    </div>
+
+    <!-- ================= CỘT 3: ĐƠN HÀNG & TIẾN TRÌNH ================= -->
+
+    <!-- orders -->
+    <div class="table-card" style="left: 980px; top: 180px; width: 240px;">
+      <div class="table-header">orders</div>
+      <div class="table-body">
+        <div class="pk">● OrderId : int [PK]</div>
+        <div class="fk">○ UserId : int [FK]</div>
+        <div class="fk">○ AddressId : int [FK]</div>
+        <div class="fk">○ VoucherId : int [FK]</div>
+        <div>OrderDate : datetime</div>
+        <div>SubTotal : decimal</div>
+        <div>ShippingFee : decimal</div>
+        <div>TotalAmount : decimal</div>
+        <div>PaymentMethod : varchar</div>
+        <div>CurrentStatus : varchar</div>
+      </div>
+    </div>
+
+    <!-- order_details -->
+    <div class="table-card" style="left: 980px; top: 570px; width: 240px;">
+      <div class="table-header">order_details</div>
+      <div class="table-body">
+        <div class="pk">● OrderDetailId : int [PK]</div>
+        <div class="fk">○ OrderId : int [FK]</div>
+        <div class="fk">○ ProductId : int [FK]</div>
+        <div class="fk">○ SizeId : int [FK]</div>
+        <div>Quantity : int</div>
+        <div>UnitPrice : decimal</div>
+        <div>Note : varchar</div>
+      </div>
+    </div>
+
+    <!-- order_detail_toppings -->
+    <div class="table-card" style="left: 980px; top: 860px; width: 240px;">
+      <div class="table-header">order_detail_toppings</div>
+      <div class="table-body">
+        <div class="pk">● Id : int [PK]</div>
+        <div class="fk">○ OrderDetailId : int [FK]</div>
+        <div class="fk">○ ToppingId : int [FK]</div>
+        <div>Quantity : int</div>
+        <div>UnitPrice : decimal</div>
+      </div>
+    </div>
+
+    <!-- order_status_histories -->
+    <div class="table-card" style="left: 980px; top: 1040px; width: 240px;">
+      <div class="table-header">order_status_histories</div>
+      <div class="table-body">
+        <div class="pk">● HistoryId : int [PK]</div>
+        <div class="fk">○ OrderId : int [FK]</div>
+        <div class="fk">○ ChangedBy : int [FK]</div>
+        <div>Status : varchar</div>
+        <div>ChangedAt : datetime</div>
+        <div>Note : text</div>
+      </div>
+    </div>
+
+    <!-- ================= CỘT 4: VOUCHER, THANH TOÁN & FEEDBACK ================= -->
+
+    <!-- vouchers -->
+    <div class="table-card" style="left: 1420px; top: 170px; width: 200px;">
+      <div class="table-header">vouchers</div>
+      <div class="table-body">
+        <div class="pk">● VoucherId : int [PK]</div>
+        <div>Code : varchar</div>
+        <div>DiscountValue : decimal</div>
+        <div>MinOrderValue : decimal</div>
+        <div>StartDate : datetime</div>
+        <div>EndDate : datetime</div>
+        <div>IsActive : boolean</div>
+      </div>
+    </div>
+
+    <!-- user_vouchers -->
+    <div class="table-card" style="left: 1420px; top: 420px; width: 200px;">
+      <div class="table-header">user_vouchers</div>
+      <div class="table-body">
+        <div class="pk">● Id : int [PK]</div>
+        <div class="fk">○ UserId : int [FK]</div>
+        <div class="fk">○ VoucherId : int [FK]</div>
+        <div>UsageLimitPerUser : int</div>
+        <div>UsedCount : int</div>
+      </div>
+    </div>
+
+    <!-- payments -->
+    <div class="table-card" style="left: 1420px; top: 620px; width: 200px;">
+      <div class="table-header">payments</div>
+      <div class="table-body">
+        <div class="pk">● PaymentId : int [PK]</div>
+        <div class="fk">○ OrderId : int [FK]</div>
+        <div>PaymentMethod : varchar</div>
+        <div>Amount : decimal</div>
+        <div>PaymentStatus : varchar</div>
+        <div>PaidAt : datetime</div>
+      </div>
+    </div>
+
+    <!-- feedbacks -->
+    <div class="table-card" style="left: 1420px; top: 980px; width: 200px;">
+      <div class="table-header">feedbacks</div>
+      <div class="table-body">
+        <div class="pk">● FeedbackId : int [PK]</div>
+        <div class="fk">○ ProductId : int [FK]</div>
+        <div class="fk">○ UserId : int [FK]</div>
+        <div class="fk">○ OrderDetailId : int [FK]</div>
+        <div>Rating : int</div>
+        <div>Comment : varchar</div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>

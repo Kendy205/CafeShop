@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react'
+import { memo, useState } from 'react'
 import AdminTooltip from './../common/AdminTooltip'
 import {
     getStatusConfig,
@@ -89,6 +89,14 @@ const OrderTableRow = memo(({ order, onSelectOrder, onUpdateStatus, isUpdating }
                             <span className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${paymentConfig.color}`}>
                                 <span className={`w-1.5 h-1.5 rounded-full ${paymentConfig.dot || 'bg-slate-400'}`} />
                                 <span>{paymentConfig.label}</span>
+                            </span>
+                        )}
+                        {order.paidAt && (
+                            <span
+                                className="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-100"
+                                title={`Thời gian thanh toán: ${formatDate(order.paidAt)}`}
+                            >
+                                🕒 {formatDate(order.paidAt)}
                             </span>
                         )}
                     </div>

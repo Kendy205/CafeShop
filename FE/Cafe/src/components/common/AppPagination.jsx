@@ -27,6 +27,7 @@ export default function AppPagination({
     showTotal,
     className = '',
     border = false,
+    size,
 }) {
     const activePage = Number(current ?? page ?? pageNumber ?? currentPage ?? 1)
     const effectivePageSize = Number(pageSize) || 8
@@ -55,6 +56,7 @@ export default function AppPagination({
                 total={computedTotal}
                 onChange={handlePageChange}
                 showSizeChanger={false}
+                size={size}
                 showTotal={
                     shouldShowTotal
                         ? (tot, range) => (

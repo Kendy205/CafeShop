@@ -44,6 +44,9 @@ namespace CafeShop.Model
         [StringLength(500)]
         public string? Note { get; set; } 
 
+        [StringLength(500)]
+        public string? CancelReason { get; set; } 
+
         public int? VoucherId { get; set; }
 
         [Column(TypeName = "decimal(18,2)")]
