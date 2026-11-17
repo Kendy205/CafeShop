@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset='utf-8'>
+<style>
+    @page {
+        size: A4;
+        margin-top: 2.5cm;
+        margin-bottom: 2.0cm;
+        margin-left: 3.0cm;
+        margin-right: 2.0cm;
+    }
+    body {
+        font-family: 'Times New Roman', Times, serif;
+        font-size: 13pt;
+        line-height: 1.3;
+        color: #000;
+    }
+    h1 {
+        font-size: 16pt;
+        font-weight: bold;
+        text-transform: uppercase;
+        margin-top: 18pt;
+        margin-bottom: 10pt;
+    }
+    h2 {
+        font-size: 14pt;
+        font-weight: bold;
+        margin-top: 14pt;
+        margin-bottom: 8pt;
+    }
+    h3 {
+        font-size: 13pt;
+        font-weight: bold;
+        margin-top: 10pt;
+        margin-bottom: 6pt;
+    }
+    p, li {
+        font-size: 13pt;
+        line-height: 1.3;
+        text-align: justify;
+    }
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 12pt 0;
+    }
+    th, td {
+        border: 1px solid #000;
+        padding: 5pt 8pt;
+        font-size: 11pt;
+    }
+    th {
+        background-color: #f2f2f2;
+        font-weight: bold;
+    }
+    pre, code {
+        font-family: 'Consolas', 'Courier New', monospace;
+        font-size: 10pt;
+        background-color: #f8f8f8;
+    }
+    pre {
+        border: 1px solid #ccc;
+        padding: 8pt;
+        white-space: pre-wrap;
+    }
+</style>
+</head>
+<body>
+<h1>TRƯỜNG ĐẠI HỌC GIAO THÔNG VẬN TẢI</h1>
+<h2>KHOA CÔNG NGHỆ THÔNG TIN - BỘ MÔN KHOA HỌC MÁY TÍNH</h2>
+<p>***</p>
+<h1>BÁO CÁO ĐẶC TẢ PHẦN MỀM KẾT THÚC HỌC PHẦN</h1>
+<h3>ĐỀ TÀI: XÂY DỰNG WEBSITE ĐẶT ĐỒ UỐNG TRỰC TUYẾN CHO QUÁN CAFE (CafeShop)</h3>
+<li>**Giảng viên hướng dẫn:** ThS. Trần Văn Dũng</li>
+<li>**Sinh viên thực hiện:** Bùi Thanh Tùng</li>
+<li>**Mã sinh viên:** 231230948</li>
+<li>**Ngành:** Công nghệ Thông tin</li>
+<hr/>
+<h2>QUY CHUẨN ĐỊNH DẠNG TÀI LIỆU (THEO QUY ĐỊNH)</h2>
+<li>**Căn lề (Page Setup):** Lề trái: 3.0 cm; Lề phải: 2.0 cm; Lề trên: 2.5 cm; Lề dưới: 2.0 cm.</li>
+<li>**Font chữ:** Times New Roman, cỡ chữ nội dung: 13 pt, giãn dòng (Line Spacing): 1.3 lines.</li>
+<li>**Tiêu đề:** Tiêu đề chương viết IN HOA, đánh số mục theo chương (VD: 1.1, 1.2, 2.1...).</li>
+<li>**Đánh số trang:** Ở giữa phía trên mỗi trang.</li>
+<hr/>
+<h1>MỤC 1. TÊN ĐỀ TÀI</h1>
+<h3>1.1. Tên đề tài</h3>
+<p>**XÂY DỰNG WEBSITE ĐẶT ĐỒ UỐNG TRỰC TUYẾN CHO QUÁN CAFE (CafeShop)**</p>
+<h3>1.2. Mục tiêu đề tài</h3>
+<li>**Mục tiêu nghiệp vụ:** Tin học hóa và tự động hóa quy trình kinh doanh đồ uống của quán cafe; cho phép khách hàng chủ động khám phá menu, tùy biến đồ uống (chọn Size ly, thêm Topping, chỉnh mức đường/đá), đặt hàng giao tận nơi hoặc nhận tại quán, áp dụng mã giảm giá và thanh toán linh hoạt.</li>
+<li>**Mục tiêu quản lý:** Cung cấp cho nhân viên công cụ tiếp nhận và xử lý đơn hàng theo thời gian thực (hàng đợi đơn, cập nhật trạng thái pha chế, in hóa đơn); hỗ trợ ban quản trị theo dõi doanh thu, quản lý danh mục, kiểm soát tồn kho và phân quyền hệ thống.</li>
+<li>**Mục tiêu học thuật môn Đặc tả phần mềm:**</li>
+<li>Vận dụng phương pháp đặc tả yêu cầu chức năng và phi chức năng.</li>
+<li>Phân tích thiết kế hệ thống hướng đối tượng thông qua Sơ đồ phân rã chức năng (BFD), Sơ đồ lớp (Class Diagram) và Mô hình quan hệ thực thể (ERD).</li>
+<li>Cài đặt cơ sở dữ liệu vật lý với hệ thống ràng buộc toàn vẹn chặt chẽ (Primary Key, Identity, Foreign Key, Unique Keys, Check, Default, Restrict/Cascade).</li>
+<li>Đặc tả và cài đặt 2 module giao diện nhập liệu: Form nhập vào 1 bảng và Form nhập vào nhiều bảng (Master - Detail), kết hợp ứng dụng các mẫu thiết kế phần mềm (Design Patterns) chuẩn mực.</li>
+<h3>1.3. Phạm vi đề tài</h3>
+<li>Hệ thống tập trung giải quyết bài toán đặt và phục vụ đồ uống trực tuyến cho chuỗi/quán cafe vừa và nhỏ.</li>
+<li>Phục vụ 4 nhóm người dùng chính: Khách vãng lai (Guest), Khách hàng thành viên (Customer), Nhân viên cửa hàng (Staff), và Quản trị viên (Admin).</li>
+<hr/>
+<h1>MỤC 2. ĐẶC TẢ YÊU CẦU PHẦN MỀM</h1>
+<h3>2.1. Các vai trò trong hệ thống (Actors)</h3>
+<p>1. **Khách vãng lai (Guest):** Người dùng chưa đăng nhập. Có quyền xem menu, tìm kiếm món, xem giá, kích cỡ, topping, xem tin tức/khuyến mãi và đăng ký tài khoản.</p>
+<p>2. **Khách hàng thành viên (Customer):** Người dùng đã xác thực. Có quyền quản lý hồ sơ, lưu sổ địa chỉ giao hàng, quản lý giỏ hàng, áp dụng voucher, đặt hàng, chọn phương thức thanh toán, theo dõi tiến trình đơn hàng và viết đánh giá món đã mua.</p>
+<p>3. **Nhân viên cửa hàng (Staff):** Nhân sự vận hành tại quầy. Có nhiệm vụ tiếp nhận đơn mới từ hàng đợi, bóc tách công thức/ghi chú khẩu vị để pha chế, cập nhật tiến trình đơn hàng (Chờ duyệt -&gt; Đã xác nhận -&gt; Đang pha chế -&gt; Đang giao -&gt; Hoàn tất), in bill thanh toán và bật/tắt nhanh tình trạng còn/hết món.</p>
+<p>4. **Quản trị viên (Admin):** Người nắm toàn quyền kiểm soát dữ liệu: quản lý danh mục, đồ uống, size, topping, voucher, quản lý người dùng, duyệt bình luận và xem báo cáo thống kê doanh thu.</p>
+<h3>2.2. Đặc tả yêu cầu chức năng theo từng phân hệ</h3>
+<li>**2.2.1. Phân hệ Quản lý Tài khoản &amp; Định danh:**</li>
+<li>*Đăng ký tài khoản:* Đăng ký bằng tên đăng nhập, email, số điện thoại, mật khẩu (mã hóa BCrypt). Kiểm tra tính duy nhất của Username và Email.</li>
+<li>*Đăng nhập &amp; Xác thực:* Xác thực thông tin, kiểm tra trạng thái hoạt động và cấp JWT token kèm phân quyền (Role-based).</li>
+<li>*Đổi mật khẩu &amp; Cập nhật hồ sơ:* Xác thực mật khẩu cũ trước khi đổi; cập nhật ảnh đại diện, số điện thoại, họ tên.</li>
+<li>*Khóa tài khoản:* Admin có quyền khóa tài khoản vi phạm hoặc điều chỉnh vai trò.</li>
+<li>**2.2.2. Phân hệ Quản lý Địa chỉ &amp; Giao hàng:**</li>
+<li>*Sổ địa chỉ:* Lưu trữ nhiều địa chỉ kèm cờ `laMacDinh`.</li>
+<li>*Định vị GPS:* Tự động tính khoảng cách từ quán đến địa chỉ giao hàng theo tọa độ GPS (km) để áp dụng bảng giá cước phí ship chính xác.</li>
+<li>**2.2.3. Phân hệ Thực đơn &amp; Đồ uống:**</li>
+<li>*Quản lý danh mục:* Thêm, sửa, xóa nhóm danh mục (Cà phê, Trà hoa quả, Trà sữa, Đá xay, Bánh ngọt).</li>
+<li>*Quản lý sản phẩm:* Quản lý tên món, đơn giá cơ bản, ảnh minh họa, mô tả, số lượng tồn kho, trạng thái mở bán.</li>
+<li>*Cấu hình Size &amp; Topping:* Thiết lập phụ thu giá theo size (S, M, L) và danh mục topping kèm theo.</li>
+<li>*Bật/Tắt món:* Cập nhật tức thời trạng thái còn/hết nguyên liệu tại quầy.</li>
+<li>**2.2.4. Phân hệ Giỏ hàng trực tuyến:**</li>
+<li>*Thêm món vào giỏ:* Chọn món kèm size và danh sách topping mong muốn.</li>
+<li>*Lưu giá tại thời điểm thêm:* Snapshot đơn giá tại thời điểm đưa vào giỏ để tránh xung đột khi quán đổi giá menu.</li>
+<li>*Cộng dồn thông minh:* Tự động gộp số lượng nếu trùng cả sản phẩm, size và tập topping.</li>
+<li>*Tính toán tiền giỏ hàng:* Cập nhật tạm tính theo thời gian thực.</li>
+<li>**2.2.5. Phân hệ Đặt hàng, Khuyến mãi &amp; Thanh toán:**</li>
+<li>*Tạo đơn hàng:* Khách hàng chốt địa chỉ, phương thức thanh toán, ghi chú khẩu vị.</li>
+<li>*Áp dụng voucher:* Kiểm tra điều kiện đơn tối thiểu, hạn dùng, số lượt còn lại để khấu trừ tiền hàng hoặc phí ship.</li>
+<li>*Thanh toán:* Hỗ trợ thanh toán tiền mặt khi nhận hàng (COD) hoặc thanh toán online qua cổng VNPAY.</li>
+<li>*Trừ tồn kho:* Đảm bảo tính toán an toàn, trừ tồn kho và tăng lượt dùng voucher ngay khi đơn tạo thành công.</li>
+<li>**2.2.6. Phân hệ Tiếp nhận &amp; Xử lý Đơn hàng:**</li>
+<li>*Hàng đợi đơn hàng:* Màn hình nhân viên hiển thị đơn mới liên tục.</li>
+<li>*Cập nhật tiến trình:* Tuần tự qua các trạng thái: Pending -&gt; Confirmed -&gt; Preparing -&gt; Delivering -&gt; Completed (hoặc Cancelled).</li>
+<li>*In bill:* Kết xuất phiếu thanh toán kèm chi tiết khẩu vị cho shipper và pha chế.</li>
+<li>**2.2.7. Phân hệ Đánh giá &amp; Tin tức:**</li>
+<li>*Đánh giá sản phẩm:* Khách hàng đã nhận đơn được chấm 1-5 sao và viết nhận xét (mỗi chi tiết đơn chỉ được đánh giá 1 lần).</li>
+<li>*Kiểm duyệt &amp; Tin tức:* Admin duyệt đánh giá và xuất bản các bài viết khuyến mãi, sự kiện.</li>
+<li>**2.2.8. Phân hệ Báo cáo Thống kê Doanh thu:**</li>
+<li>Thống kê doanh thu theo ngày/tuần/tháng, top 5 đồ uống bán chạy nhất, tỷ trọng doanh thu theo kênh thanh toán.</li>
+<hr/>
+<h1>MỤC 3. ĐẶC TẢ THIẾT KẾ</h1>
+<h3>3.1. Sơ đồ phân rã chức năng (BFD - Business Function Diagram)</h3>
+<pre><code>                                 HỆ THỐNG QUẢN LÝ &amp; ĐẶT CAFE ONLINE
+                                                 |
+       +--------------------+--------------------+--------------------+--------------------+
+       |                    |                    |                    |                    |
+1. QUẢN LÝ TÀI KHOẢN  2. QUẢN LÝ MENU     3. ĐẶT HÀNG &amp; SHIP   4. XỬ LÝ ĐƠN HÀNG    5. BÁO CÁO THỐNG KÊ
+       |                    |                    |                    |                    |
+       |-- Đăng ký          |-- Quản lý danh mục |-- Giỏ hàng         |-- Tiếp nhận đơn    |-- Doanh thu ngày/tháng
+       |-- Đăng nhập/JWT    |-- Cập nhật món     |-- Áp dụng voucher  |-- Pha chế &amp; Giao   |-- Top món bán chạy
+       |-- Cập nhật hồ sơ   |-- Định cấu hình    |-- Tính phí ship    |-- In hóa đơn       |-- Tỷ trọng thanh toán
+       |-- Khóa tài khoản   |   Size &amp; Topping   |-- Thanh toán       |-- Hủy &amp; Hoàn kho   |-- Kiểm duyệt đánh giá
+                            |-- Bật/tắt món quầy |   (COD / VNPAY)
+</code></pre>
+<h3>3.2. Sơ đồ lớp (Class Diagram) và đặc tả các lớp</h3>
+<p>Hệ thống gồm 17 lớp nghiệp vụ kế thừa và liên kết chặt chẽ:</p>
+<p>1. `NguoiDung`: Lớp cơ sở (maNguoiDung, tenDangNhap, matKhauMaHoa, hoVaTen, soDienThoai, email, anhDaiDien, trangThaiHoatDong, ngayTao).</p>
+<p>2. `KhachHang` (kế thừa `NguoiDung`): diemTichLuy, hangThanhVien; các phương thức: `xemThucDon()`, `quanLyGioHang()`, `datHang()`, `vietDanhGia()`.</p>
+<p>3. `NhanVien` (kế thừa `NguoiDung`): maNhanVien, caLamViec; các phương thức: `tiepNhanDon()`, `capNhatTrangThaiDon()`, `inHoaDon()`.</p>
+<p>4. `QuanTriVien` (kế thừa `NguoiDung`): capBacQuanTri, ngayBoNhiem; các phương thức: `quanLyDanhMuc()`, `quanLySanPham()`, `quanLyVoucher()`, `xemBaoCaoDoanhThu()`.</p>
+<p>5. `DiaChiGiaoHang`: maDiaChi, maNguoiDung, tenNguoiNhan, soDienThoai, diaChiChiTiet, laMacDinh, viDo, kinhDo.</p>
+<p>6. `DanhMuc`: maDanhMuc, tenDanhMuc, moTa.</p>
+<p>7. `SanPham`: maSanPham, maDanhMuc, tenSanPham, giaCoBan, anhSanPham, moTa, soLuongTon, conKinhDoanh.</p>
+<p>8. `KichCo`: maKichCo, tenKichCo.</p>
+<p>9. `Topping`: maTopping, tenTopping, giaTopping, donViTinh, soLuongTon, conHang.</p>
+<p>10. `GioHang`: maGioHang, maNguoiDung, trangThai, ngayTao, ngayCapNhat.</p>
+<p>11. `ChiTietGioHang`: maChiTietGio, maGioHang, maSanPham, maKichCo, soLuong, donGia.</p>
+<p>12. `DonHang`: maDonHang, maNguoiDung, tenNguoiNhan, soDienThoaiNhan, diaChiNhan, ngayDat, tienHang, phiGiaoHang, giamGiaDon, giamGiaShip, tongThanhToan, phuongThucThanhToan, trangThaiThanhToan, trangThaiDonHang, ghiChu.</p>
+<p>13. `ChiTietDonHang`: maChiTietDon, maDonHang, maSanPham, maKichCo, soLuong, donGia, ghiChu.</p>
+<p>14. `ThanhToan`: maThanhToan, maDonHang, phuongThuc, nhaCungCap, maGiaoDich, soTien, trangThai, ngayThanhToan.</p>
+<p>15. `MaGiamGia`: maVoucher, maCode, moTa, loaiApDung, loaiGiam, giaTriGiam, donToiThieu, giamToiDa, ngayBatDau, ngayKetThuc, gioiHanLuotDung, soLuotDaDung, kichHoat.</p>
+<p>16. `DanhGia`: maDanhGia, maSanPham, maNguoiDung, maChiTietDon, soSao, noiDungBinhLuan, ngayTao, hienThi.</p>
+<p>17. `TinTuc`: maTinTuc, maNguoiDung, tieuDe, duongDanSlug, tomTat, noiDung, anhBia, trangThai, luotXem, ngayXuatBan.</p>
+<h3>3.3. Mô hình quan hệ thực thể (ERD) và Từ điển dữ liệu (Data Dictionary)</h3>
+<h4>Bảng 1: SANPHAM (Quản lý đồ uống)</h4>
+<table>
+  <tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Độ dài</th><th>Khóa</th><th>Null</th><th>Giá trị mặc định</th><th>Ràng buộc / Mô tả</th></tr>
+  <tr><td>`maSanPham`</td><td>INT</td><td>4</td><td>**PK**</td><td>No</td><td>IDENTITY(1,1)</td><td>Mã định danh duy nhất đồ uống</td></tr>
+  <tr><td>`maDanhMuc`</td><td>INT</td><td>4</td><td>**FK**</td><td>No</td><td></td><td>Tham chiếu `DanhMuc(maDanhMuc)`</td></tr>
+  <tr><td>`tenSanPham`</td><td>NVARCHAR</td><td>100</td><td></td><td>No</td><td></td><td>**UNIQUE**, Tên món nước</td></tr>
+  <tr><td>`giaCoBan`</td><td>DECIMAL</td><td>18,2</td><td></td><td>No</td><td>25000.00</td><td>**CHECK (giaCoBan &gt; 0)**</td></tr>
+  <tr><td>`anhSanPham`</td><td>VARCHAR</td><td>500</td><td></td><td>Yes</td><td></td><td>URL hình ảnh</td></tr>
+  <tr><td>`moTa`</td><td>NVARCHAR</td><td>MAX</td><td></td><td>Yes</td><td></td><td>Mô tả thành phần, hương vị</td></tr>
+  <tr><td>`soLuongTon`</td><td>INT</td><td>4</td><td></td><td>No</td><td>0</td><td>**CHECK (soLuongTon &gt;= 0)**</td></tr>
+  <tr><td>`conKinhDoanh`</td><td>BIT</td><td>1</td><td></td><td>No</td><td>1 (True)</td><td>Trạng thái mở bán</td></tr>
+  <tr><td>`daXoa`</td><td>BIT</td><td>1</td><td></td><td>No</td><td>0 (False)</td><td>Cờ xóa mềm (Soft delete)</td></tr>
+  <tr><td>`ngayTao`</td><td>DATETIME</td><td>8</td><td></td><td>No</td><td>GETDATE()</td><td>Thời điểm tạo bản ghi</td></tr>
+</table>
+<h4>Bảng 2: DONHANG (Bảng Master - Đơn đặt hàng)</h4>
+<table>
+  <tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Độ dài</th><th>Khóa</th><th>Null</th><th>Giá trị mặc định</th><th>Ràng buộc / Mô tả</th></tr>
+  <tr><td>`maDonHang`</td><td>INT</td><td>4</td><td>**PK**</td><td>No</td><td>IDENTITY(1,1)</td><td>Mã đơn hàng tự sinh</td></tr>
+  <tr><td>`maNguoiDung`</td><td>INT</td><td>4</td><td>**FK**</td><td>Yes</td><td></td><td>Tham chiếu `NguoiDung(maNguoiDung)`</td></tr>
+  <tr><td>`tenNguoiNhan`</td><td>NVARCHAR</td><td>100</td><td></td><td>No</td><td></td><td>Snapshot tên người nhận</td></tr>
+  <tr><td>`soDienThoaiNhan`</td><td>VARCHAR</td><td>15</td><td></td><td>No</td><td></td><td>Số ĐT liên lạc nhận hàng</td></tr>
+  <tr><td>`diaChiNhan`</td><td>NVARCHAR</td><td>255</td><td></td><td>No</td><td></td><td>Địa chỉ giao hàng chi tiết</td></tr>
+  <tr><td>`ngayDat`</td><td>DATETIME</td><td>8</td><td></td><td>No</td><td>GETDATE()</td><td>Thời điểm chốt đơn</td></tr>
+  <tr><td>`tienHang`</td><td>DECIMAL</td><td>18,2</td><td></td><td>No</td><td>0</td><td>Tổng tiền đồ uống tạm tính</td></tr>
+  <tr><td>`phiGiaoHang`</td><td>DECIMAL</td><td>18,2</td><td></td><td>No</td><td>0</td><td>Cước phí vận chuyển GPS</td></tr>
+  <tr><td>`giamGiaDon`</td><td>DECIMAL</td><td>18,2</td><td></td><td>No</td><td>0</td><td>Số tiền chiết khấu voucher</td></tr>
+  <tr><td>`tongThanhToan`</td><td>DECIMAL</td><td>18,2</td><td></td><td>No</td><td>0</td><td>**CHECK (tongThanhToan &gt;= 0)**</td></tr>
+  <tr><td>`phuongThucTT`</td><td>NVARCHAR</td><td>30</td><td></td><td>No</td><td>&#x27;COD&#x27;</td><td>COD / VNPAY</td></tr>
+  <tr><td>`trangThaiTT`</td><td>NVARCHAR</td><td>30</td><td></td><td>No</td><td>&#x27;UNPAID&#x27;</td><td>UNPAID / PAID / REFUNDED</td></tr>
+  <tr><td>`trangThaiDon`</td><td>NVARCHAR</td><td>30</td><td></td><td>No</td><td>&#x27;PENDING&#x27;</td><td>PENDING/CONFIRMED/PREPARING/COMPLETED</td></tr>
+</table>
+<h4>Bảng 3: CHITIETDONHANG (Bảng Detail - Dòng sản phẩm trong đơn)</h4>
+<table>
+  <tr><th>Tên cột</th><th>Kiểu dữ liệu</th><th>Độ dài</th><th>Khóa</th><th>Null</th><th>Giá trị mặc định</th><th>Ràng buộc / Mô tả</th></tr>
+  <tr><td>`maChiTietDon`</td><td>INT</td><td>4</td><td>**PK**</td><td>No</td><td>IDENTITY(1,1)</td><td>Mã dòng chi tiết đơn</td></tr>
+  <tr><td>`maDonHang`</td><td>INT</td><td>4</td><td>**FK**</td><td>No</td><td></td><td>Tham chiếu `DonHang(maDonHang)`</td></tr>
+  <tr><td>`maSanPham`</td><td>INT</td><td>4</td><td>**FK**</td><td>No</td><td></td><td>Tham chiếu `SanPham(maSanPham)`</td></tr>
+  <tr><td>`maKichCo`</td><td>INT</td><td>4</td><td>**FK**</td><td>Yes</td><td></td><td>Tham chiếu `KichCo(maKichCo)`</td></tr>
+  <tr><td>`soLuong`</td><td>INT</td><td>4</td><td></td><td>No</td><td>1</td><td>**CHECK (soLuong &gt; 0)**</td></tr>
+  <tr><td>`donGia`</td><td>DECIMAL</td><td>18,2</td><td></td><td>No</td><td></td><td>Đơn giá chốt tại thời điểm đặt</td></tr>
+  <tr><td>`ghiChu`</td><td>NVARCHAR</td><td>255</td><td></td><td>Yes</td><td></td><td>Yêu cầu riêng (ít đường, nhiều đá)</td></tr>
+</table>
+<h3>3.4. Ràng buộc toàn vẹn dữ liệu</h3>
+<p>1. **Ràng buộc khóa duy nhất (Unique Constraints):**</p>
+<li>Đơn lẻ: `NguoiDung.tenDangNhap`, `NguoiDung.email`, `MaGiamGia.maCode`, `TinTuc.duongDanSlug`, `DanhGia.maChiTietDon`.</li>
+<li>Kết hợp (Composite Unique): `SanPham_KichCo(maSanPham, maKichCo)`, `SanPham_Topping(maSanPham, maTopping)`.</li>
+<p>2. **Ràng buộc tham chiếu và Hành vi khi xóa (Foreign Key Actions):**</p>
+<li>**Cấm xóa (RESTRICT / NO ACTION):** Không cho xóa `NguoiDung` nếu đã phát sinh `DonHang`; không xóa `SanPham` nếu đã có trong `ChiTietDonHang` (xử lý bằng Soft Delete `daXoa = 1`); không xóa `DanhMuc` nếu đang chứa `SanPham`.</li>
+<li>**Xóa dây chuyền (CASCADE):** Khi xóa `DonHang` ở trạng thái nháp/hủy sơ khởi thì tự động xóa toàn bộ `ChiTietDonHang` tương ứng; khi xóa `GioHang` thì tự động xóa toàn bộ `ChiTietGioHang`.</li>
+<hr/>
+<h1>MỤC 4. CÀI ĐẶT CƠ SỞ DỮ LIỆU VẬT LÝ VỚI CÁC RÀNG BUỘC</h1>
+<h3>4.1. Tập lệnh SQL DDL Tạo bảng với đầy đủ ràng buộc</h3>
+<pre><code>-- 1. BẢNG DANH MỤC
+CREATE TABLE DanhMuc (
+    maDanhMuc INT IDENTITY(1,1) PRIMARY KEY,
+    tenDanhMuc NVARCHAR(100) NOT NULL CONSTRAINT UQ_DanhMuc_Ten UNIQUE,
+    moTa NVARCHAR(255) NULL
+);
+
+-- 2. BẢNG SẢN PHẨM (Form 1 bảng)
+CREATE TABLE SanPham (
+    maSanPham INT IDENTITY(1,1) PRIMARY KEY,
+    maDanhMuc INT NOT NULL,
+    tenSanPham NVARCHAR(100) NOT NULL CONSTRAINT UQ_SanPham_Ten UNIQUE,
+    giaCoBan DECIMAL(18,2) NOT NULL CONSTRAINT CK_SanPham_Gia CHECK (giaCoBan &gt; 0),
+    anhSanPham VARCHAR(500) NULL,
+    moTa NVARCHAR(MAX) NULL,
+    soLuongTon INT NOT NULL DEFAULT(0) CONSTRAINT CK_SanPham_Ton CHECK (soLuongTon &gt;= 0),
+    conKinhDoanh BIT NOT NULL DEFAULT(1),
+    daXoa BIT NOT NULL DEFAULT(0),
+    ngayTao DATETIME NOT NULL DEFAULT(GETDATE()),
+    CONSTRAINT FK_SanPham_DanhMuc FOREIGN KEY (maDanhMuc) 
+        REFERENCES DanhMuc(maDanhMuc) ON DELETE NO ACTION
+);
+
+-- 3. BẢNG KÍCH CỠ (SIZE)
+CREATE TABLE KichCo (
+    maKichCo INT IDENTITY(1,1) PRIMARY KEY,
+    tenKichCo NVARCHAR(20) NOT NULL CONSTRAINT UQ_KichCo_Ten UNIQUE
+);
+
+-- 4. BẢNG TOPPING
+CREATE TABLE Topping (
+    maTopping INT IDENTITY(1,1) PRIMARY KEY,
+    tenTopping NVARCHAR(100) NOT NULL CONSTRAINT UQ_Topping_Ten UNIQUE,
+    giaTopping DECIMAL(18,2) NOT NULL CONSTRAINT CK_Topping_Gia CHECK (giaTopping &gt;= 0),
+    donViTinh NVARCHAR(20) NOT NULL DEFAULT(N&#x27;Phần&#x27;),
+    soLuongTon INT NOT NULL DEFAULT(0) CONSTRAINT CK_Topping_Ton CHECK (soLuongTon &gt;= 0),
+    conHang BIT NOT NULL DEFAULT(1)
+);
+
+-- 5. BẢNG NGƯỜI DÙNG
+CREATE TABLE NguoiDung (
+    maNguoiDung INT IDENTITY(1,1) PRIMARY KEY,
+    tenDangNhap NVARCHAR(50) NOT NULL CONSTRAINT UQ_NguoiDung_User UNIQUE,
+    matKhauMaHoa VARCHAR(255) NOT NULL,
+    hoVaTen NVARCHAR(100) NOT NULL,
+    soDienThoai VARCHAR(15) NULL,
+    email VARCHAR(100) NOT NULL CONSTRAINT UQ_NguoiDung_Email UNIQUE,
+    vaiTro NVARCHAR(20) NOT NULL DEFAULT(&#x27;CUSTOMER&#x27;), -- ADMIN, STAFF, CUSTOMER
+    trangThaiHoatDong BIT NOT NULL DEFAULT(1),
+    ngayTao DATETIME NOT NULL DEFAULT(GETDATE())
+);
+
+-- 6. BẢNG MÃ GIẢM GIÁ
+CREATE TABLE MaGiamGia (
+    maVoucher INT IDENTITY(1,1) PRIMARY KEY,
+    maCode VARCHAR(30) NOT NULL CONSTRAINT UQ_Voucher_Code UNIQUE,
+    moTa NVARCHAR(255) NULL,
+    loaiGiam VARCHAR(20) NOT NULL DEFAULT(&#x27;PERCENT&#x27;), -- PERCENT hoặc FIXED
+    giaTriGiam DECIMAL(18,2) NOT NULL CONSTRAINT CK_Voucher_GiaTri CHECK (giaTriGiam &gt; 0),
+    donToiThieu DECIMAL(18,2) NOT NULL DEFAULT(0),
+    giamToiDa DECIMAL(18,2) NULL,
+    ngayBatDau DATETIME NOT NULL,
+    ngayKetThuc DATETIME NOT NULL,
+    gioiHanLuotDung INT NOT NULL DEFAULT(100),
+    soLuotDaDung INT NOT NULL DEFAULT(0),
+    kichHoat BIT NOT NULL DEFAULT(1),
+    CONSTRAINT CK_Voucher_Ngay CHECK (ngayKetThuc &gt;= ngayBatDau)
+);
+
+-- 7. BẢNG ĐƠN HÀNG (Master Table)
+CREATE TABLE DonHang (
+    maDonHang INT IDENTITY(1,1) PRIMARY KEY,
+    maNguoiDung INT NULL,
+    tenNguoiNhan NVARCHAR(100) NOT NULL,
+    soDienThoaiNhan VARCHAR(15) NOT NULL,
+    diaChiNhan NVARCHAR(255) NOT NULL,
+    ngayDat DATETIME NOT NULL DEFAULT(GETDATE()),
+    tienHang DECIMAL(18,2) NOT NULL DEFAULT(0),
+    phiGiaoHang DECIMAL(18,2) NOT NULL DEFAULT(0),
+    giamGiaDon DECIMAL(18,2) NOT NULL DEFAULT(0),
+    tongThanhToan DECIMAL(18,2) NOT NULL CONSTRAINT CK_DonHang_Tong CHECK (tongThanhToan &gt;= 0),
+    phuongThucTT NVARCHAR(30) NOT NULL DEFAULT(&#x27;COD&#x27;),
+    trangThaiTT NVARCHAR(30) NOT NULL DEFAULT(&#x27;UNPAID&#x27;),
+    trangThaiDon NVARCHAR(30) NOT NULL DEFAULT(&#x27;PENDING&#x27;),
+    ghiChu NVARCHAR(255) NULL,
+    CONSTRAINT FK_DonHang_NguoiDung FOREIGN KEY (maNguoiDung) 
+        REFERENCES NguoiDung(maNguoiDung) ON DELETE NO ACTION
+);
+
+-- 8. BẢNG CHI TIẾT ĐƠN HÀNG (Detail Table - ON DELETE CASCADE với DonHang)
+CREATE TABLE ChiTietDonHang (
+    maChiTietDon INT IDENTITY(1,1) PRIMARY KEY,
+    maDonHang INT NOT NULL,
+    maSanPham INT NOT NULL,
+    maKichCo INT NULL,
+    soLuong INT NOT NULL DEFAULT(1) CONSTRAINT CK_CTDH_SoLuong CHECK (soLuong &gt; 0),
+    donGia DECIMAL(18,2) NOT NULL CONSTRAINT CK_CTDH_DonGia CHECK (donGia &gt;= 0),
+    ghiChu NVARCHAR(255) NULL,
+    CONSTRAINT FK_CTDH_DonHang FOREIGN KEY (maDonHang) 
+        REFERENCES DonHang(maDonHang) ON DELETE CASCADE,
+    CONSTRAINT FK_CTDH_SanPham FOREIGN KEY (maSanPham) 
+        REFERENCES SanPham(maSanPham) ON DELETE NO ACTION,
+    CONSTRAINT FK_CTDH_KichCo FOREIGN KEY (maKichCo) 
+        REFERENCES KichCo(maKichCo) ON DELETE NO ACTION
+);
+</code></pre>
+<h3>4.2. Tập lệnh SQL DML Chèn 5 bản ghi mẫu cho mỗi bảng</h3>
+<pre><code>-- Chèn Danh mục (5 bản ghi)
+INSERT INTO DanhMuc (tenDanhMuc, moTa) VALUES
+(N&#x27;Cà phê Truyền thống&#x27;, N&#x27;Cà phê phin Robusta và Arabica nguyên chất&#x27;),
+(N&#x27;Cà phê Pha máy&#x27;, N&#x27;Espresso, Americano, Cappuccino thơm đậm đà&#x27;),
+(N&#x27;Trà Hoa quả tươi&#x27;, N&#x27;Các loại trà thanh nhiệt trái cây tự nhiên&#x27;),
+(N&#x27;Trà sữa Đặc trưng&#x27;, N&#x27;Trà sữa nấu thủ công, đậm đà vị trà béo ngậy&#x27;),
+(N&#x27;Đá xay &amp; Sinh tố&#x27;, N&#x27;Đồ uống giải khát đá xay mát lạnh mùa hè&#x27;);
+
+-- Chèn Kích cỡ (3 bản ghi tiêu chuẩn)
+INSERT INTO KichCo (tenKichCo) VALUES (&#x27;Size S&#x27;), (&#x27;Size M&#x27;), (&#x27;Size L&#x27;);
+
+-- Chèn Topping (5 bản ghi)
+INSERT INTO Topping (tenTopping, giaTopping, donViTinh, soLuongTon, conHang) VALUES
+(N&#x27;Trân châu đen đường đen&#x27;, 5000, N&#x27;Vá&#x27;, 200, 1),
+(N&#x27;Trân châu trắng 3Q&#x27;, 6000, N&#x27;Vá&#x27;, 150, 1),
+(N&#x27;Thạch đào giòn&#x27;, 6000, N&#x27;Phần&#x27;, 100, 1),
+(N&#x27;Kem Cheese béo mặn&#x27;, 10000, N&#x27;Phần&#x27;, 80, 1),
+(N&#x27;Pudding trứng&#x27;, 8000, N&#x27;Phần&#x27;, 90, 1);
+
+-- Chèn Sản phẩm (5 bản ghi đại diện có đầy đủ kiểu dữ liệu)
+INSERT INTO SanPham (maDanhMuc, tenSanPham, giaCoBan, anhSanPham, moTa, soLuongTon, conKinhDoanh, ngayTao) VALUES
+(1, N&#x27;Cà phê Sữa đá Sài Gòn&#x27;, 29000, &#x27;https://res.cloudinary.com/cafe/cf_suada.png&#x27;, N&#x27;Robusta đậm đà hòa quyện cùng sữa đặc béo ngậy&#x27;, 500, 1, &#x27;2026-11-01&#x27;),
+(1, N&#x27;Cà phê Muối Biển Biệt&#x27;, 35000, &#x27;https://res.cloudinary.com/cafe/cf_muoi.png&#x27;, N&#x27;Lớp kem muối mặn béo nổi trên nền cà phê phin đậm&#x27;, 350, 1, &#x27;2026-11-02&#x27;),
+(2, N&#x27;Bạc xỉu 3 Tầng&#x27;, 32000, &#x27;https://res.cloudinary.com/cafe/bacxiu.png&#x27;, N&#x27;Hòa quyện sữa tươi, sữa đặc và một chút cà phê phin&#x27;, 400, 1, &#x27;2026-11-03&#x27;),
+(3, N&#x27;Trà Đào Cam Sả&#x27;, 42000, &#x27;https://res.cloudinary.com/cafe/tra_dao.png&#x27;, N&#x27;Hương thơm sả tự nhiên cùng vị đào giòn ngọt mát&#x27;, 250, 1, &#x27;2026-11-04&#x27;),
+(4, N&#x27;Trà Sữa Oolong Nướng&#x27;, 45000, &#x27;https://res.cloudinary.com/cafe/oolong_nuong.png&#x27;, N&#x27;Lá trà oolong rang đậm hương caramel ngọt ngào&#x27;, 300, 1, &#x27;2026-11-05&#x27;);
+
+-- Chèn Người dùng (5 bản ghi)
+INSERT INTO NguoiDung (tenDangNhap, matKhauMaHoa, hoVaTen, soDienThoai, email, vaiTro) VALUES
+(&#x27;admin&#x27;, &#x27;$2a$12$e80baba5adminhashencrypted&#x27;, N&#x27;Bùi Thanh Tùng&#x27;, &#x27;0904588833&#x27;, &#x27;admin@cafeshop.com&#x27;, &#x27;ADMIN&#x27;),
+(&#x27;nhanvien1&#x27;, &#x27;$2a$12$e80baba5staff1hash&#x27;, N&#x27;Nguyễn Văn Pha&#x27;, &#x27;0912334455&#x27;, &#x27;staff1@cafeshop.com&#x27;, &#x27;STAFF&#x27;),
+(&#x27;khachhang1&#x27;, &#x27;$2a$12$e80baba5cust1hash&#x27;, N&#x27;Trần Thị Mai&#x27;, &#x27;0988776655&#x27;, &#x27;maitt@gmail.com&#x27;, &#x27;CUSTOMER&#x27;),
+(&#x27;khachhang2&#x27;, &#x27;$2a$12$e80baba5cust2hash&#x27;, N&#x27;Lê Hoàng Long&#x27;, &#x27;0977665544&#x27;, &#x27;longlh@gmail.com&#x27;, &#x27;CUSTOMER&#x27;),
+(&#x27;khachhang3&#x27;, &#x27;$2a$12$e80baba5cust3hash&#x27;, N&#x27;Phạm Thu Hà&#x27;, &#x27;0966554433&#x27;, &#x27;hapt@gmail.com&#x27;, &#x27;CUSTOMER&#x27;);
+
+-- Chèn Mã giảm giá (5 bản ghi)
+INSERT INTO MaGiamGia (maCode, moTa, loaiGiam, giaTriGiam, donToiThieu, giamToiDa, ngayBatDau, ngayKetThuc, gioiHanLuotDung) VALUES
+(&#x27;CHAOBANMOI&#x27;, N&#x27;Giảm 20% cho đơn hàng đầu tiên&#x27;, &#x27;PERCENT&#x27;, 20, 50000, 30000, &#x27;2026-11-01&#x27;, &#x27;2026-12-31&#x27;, 500),
+(&#x27;FREESHIP&#x27;, N&#x27;Miễn phí vận chuyển tối đa 20k&#x27;, &#x27;FIXED&#x27;, 20000, 80000, 20000, &#x27;2026-11-01&#x27;, &#x27;2026-12-31&#x27;, 300),
+(&#x27;CAFEDAY&#x27;, N&#x27;Giảm 15k cho hóa đơn từ 60k&#x27;, &#x27;FIXED&#x27;, 15000, 60000, 15000, &#x27;2026-11-10&#x27;, &#x27;2026-11-20&#x27;, 200),
+(&#x27;GIAM50K&#x27;, N&#x27;Giảm 50.000 VNĐ cho đơn từ 200k&#x27;, &#x27;FIXED&#x27;, 50000, 200000, 50000, &#x27;2026-11-01&#x27;, &#x27;2026-12-31&#x27;, 100),
+(&#x27;VIPMEMBER&#x27;, N&#x27;Giảm 10% tối đa 40k cho khách VIP&#x27;, &#x27;PERCENT&#x27;, 10, 100000, 40000, &#x27;2026-11-01&#x27;, &#x27;2026-12-31&#x27;, 1000);
+
+-- Chèn Đơn hàng (Master - 5 bản ghi)
+INSERT INTO DonHang (maNguoiDung, tenNguoiNhan, soDienThoaiNhan, diaChiNhan, ngayDat, tienHang, phiGiaoHang, giamGiaDon, tongThanhToan, phuongThucTT, trangThaiTT, trangThaiDon) VALUES
+(3, N&#x27;Trần Thị Mai&#x27;, &#x27;0988776655&#x27;, N&#x27;Số 12 Chùa Láng, Đống Đa, Hà Nội&#x27;, &#x27;2026-11-15 08:30&#x27;, 58000, 15000, 0, 73000, &#x27;COD&#x27;, &#x27;PAID&#x27;, &#x27;COMPLETED&#x27;),
+(4, N&#x27;Lê Hoàng Long&#x27;, &#x27;0977665544&#x27;, N&#x27;Tòa nhà TNR, 54 Nguyễn Chí Thanh, HN&#x27;, &#x27;2026-11-15 09:15&#x27;, 77000, 20000, 15000, 82000, &#x27;VNPAY&#x27;, &#x27;PAID&#x27;, &#x27;COMPLETED&#x27;),
+(5, N&#x27;Phạm Thu Hà&#x27;, &#x27;0966554433&#x27;, N&#x27;Ký túc xá ĐH GTVT, Cầu Giấy, Hà Nội&#x27;, &#x27;2026-11-16 14:00&#x27;, 42000, 10000, 0, 52000, &#x27;COD&#x27;, &#x27;UNPAID&#x27;, &#x27;PREPARING&#x27;),
+(3, N&#x27;Trần Thị Mai&#x27;, &#x27;0988776655&#x27;, N&#x27;Số 12 Chùa Láng, Đống Đa, Hà Nội&#x27;, &#x27;2026-11-17 10:00&#x27;, 90000, 15000, 20000, 85000, &#x27;VNPAY&#x27;, &#x27;PAID&#x27;, &#x27;CONFIRMED&#x27;),
+(4, N&#x27;Lê Hoàng Long&#x27;, &#x27;0977665544&#x27;, N&#x27;Tòa nhà TNR, 54 Nguyễn Chí Thanh, HN&#x27;, &#x27;2026-11-17 11:30&#x27;, 35000, 20000, 0, 55000, &#x27;COD&#x27;, &#x27;UNPAID&#x27;, &#x27;PENDING&#x27;);
+
+-- Chèn Chi tiết đơn hàng (Detail - 5 bản ghi liên kết khóa ngoại)
+INSERT INTO ChiTietDonHang (maDonHang, maSanPham, maKichCo, soLuong, donGia, ghiChu) VALUES
+(1, 1, 2, 2, 29000, N&#x27;Ít ngọt, nhiều đá&#x27;),
+(2, 2, 2, 1, 35000, N&#x27;Kem muối riêng&#x27;),
+(2, 4, 3, 1, 42000, N&#x27;50% đường, nhiều đào&#x27;),
+(3, 4, 2, 1, 42000, N&#x27;Chuẩn vị&#x27;),
+(4, 5, 3, 2, 45000, N&#x27;Trân châu đen đầy đủ&#x27;);
+</code></pre>
+<hr/>
+<h1>MỤC 5. ĐẶC TẢ 2 FORM DỰ KIẾN CÀI ĐẶT</h1>
+<h3>5.1. Form 1: Cập nhật thông tin đồ uống (Nhập liệu trực tiếp vào 1 Bảng `SanPham`)</h3>
+<p>1. **Thông tin chung:**</p>
+<li>*Tên Form:* `Form_CapNhatSanPham`.</li>
+<li>*Bảng tác động:* `SanPham`.</li>
+<li>*Tác nhân:* Quản trị viên (Admin) / Quản lý thực đơn.</li>
+<li>*Mục đích:* Thêm mới món nước hoặc cập nhật thông tin giá, hình ảnh, trạng thái kinh doanh của món.</li>
+<p>2. **Xử lý các kiểu dữ liệu và ràng buộc đặc thù:**</p>
+<li>*Mã sản phẩm (`maSanPham`):* Kiểu `INT IDENTITY`, làm khóa chính tự tăng, chỉ hiển thị (Readonly), không cho người dùng sửa.</li>
+<li>*Tên sản phẩm (`tenSanPham`):* Kiểu `NVARCHAR(100)`, bắt buộc nhập (`NOT NULL`), bộ thuộc tính **duy nhất (Unique)**. Nếu người dùng nhập tên đã có trong CSDL $\rightarrow$ Báo lỗi đỏ ngay trên giao diện: *&quot;Tên đồ uống đã tồn tại trong hệ thống!&quot;*.</li>
+<li>*Giá cơ bản (`giaCoBan`):* Kiểu `DECIMAL(18,2)`, bắt buộc, phải là số $&gt; 0$. Format hiển thị phân cách hàng nghìn (VD: 35,000 VNĐ).</li>
+<li>*Số lượng tồn (`soLuongTon`):* Kiểu `INT`, bắt buộc $\ge 0$.</li>
+<li>*Hình ảnh (`anhSanPham`):* Cho phép bấm nút &quot;Chọn ảnh...&quot; để mở hộp thoại duyệt file (`OpenFileDialog`), tải ảnh và hiển thị xem trước (Image Preview) trực tiếp trên Form.</li>
+<li>*Ngày cập nhật (`ngayTao`):* Kiểu `DATETIME`, dùng điều khiển chọn lịch (`DatePicker`), mặc định lấy ngày hiện tại.</li>
+<li>*Trạng thái kinh doanh (`conKinhDoanh`):* Kiểu `BIT / Boolean`, dùng ô đánh dấu Checkbox, giá trị mặc định là `Checked` (Đang mở bán).</li>
+<li>*Mô tả chi tiết (`moTa`):* Kiểu `NVARCHAR(MAX)`, Textarea nhiều dòng để nhập giới thiệu hương vị.</li>
+<p>3. **Kịch bản xử lý ngoại lệ và cảnh báo vi phạm:**</p>
+<li>Để trống ô bắt buộc $\rightarrow$ Báo lỗi: *&quot;Vui lòng nhập đầy đủ các trường đánh dấu (*)&quot;*.</li>
+<li>Nhập giá âm hoặc nhập chữ vào ô giá $\rightarrow$ Báo lỗi: *&quot;Giá đồ uống không hợp lệ&quot;*.</li>
+<li>Chọn file dung lượng $&gt; 5MB$ hoặc không phải ảnh $\rightarrow$ Cảnh báo: *&quot;Chỉ chấp nhận file hình ảnh (.jpg, .png, .webp) dưới 5MB&quot;*.</li>
+<hr/>
+<h3>5.2. Form 2: Lập hóa đơn đặt đồ uống (Nhập liệu đồng thời vào nhiều bảng Master - Detail)</h3>
+<p>1. **Thông tin chung:**</p>
+<li>*Tên Form:* `Form_LapHoaDonDatHang`.</li>
+<li>*Các bảng tác động đồng thời:*</li>
+<li>`DonHang` (Bảng Master: Tiêu đề hóa đơn, thông tin người nhận, cước phí, tổng tiền).</li>
+<li>`ChiTietDonHang` (Bảng Detail: Danh sách các ly nước, size, số lượng, đơn giá, ghi chú).</li>
+<li>`SanPham` (Cập nhật dữ liệu: Tự động trừ `soLuongTon` của từng món).</li>
+<li>`MaGiamGia` (Cập nhật dữ liệu: Tăng `soLuotDaDung` của mã voucher).</li>
+<li>*Tác nhân:* Khách hàng đặt mua / Nhân viên thu ngân lập đơn tại quầy.</li>
+<p>2. **Cấu trúc 2 cửa sổ / phân vùng của Form Master - Detail:**</p>
+<li>**Cửa sổ Master (Tiêu đề đơn hàng):**</li>
+<li>Mã đơn: `maDonHang` (Tự tăng, sinh mã hóa đơn).</li>
+<li>Ngày lập: `ngayDat` (Tự động lấy thời gian thực).</li>
+<li>Thông tin nhận: Họ tên, Số điện thoại, Địa chỉ nhận hàng.</li>
+<li>Phương thức thanh toán: Combobox chọn `Tiền mặt (COD)` hoặc `Chuyển khoản VNPAY`.</li>
+<li>Nhập mã voucher: Ô nhập mã kèm nút &quot;Áp dụng&quot;.</li>
+<li>Vùng tổng hợp: Hiển thị tự động *Tạm tính tiền hàng*, *Phí vận chuyển*, *Số tiền giảm*, và *Tổng tiền thanh toán*.</li>
+<li>**Cửa sổ Detail (Lưới chi tiết các dòng món):**</li>
+<li>Khu vực thêm dòng: Combobox chọn Món $\rightarrow$ Chọn Size $\rightarrow$ Chọn Topping $\rightarrow$ Ô nhập Số lượng $\rightarrow$ Ô ghi chú khẩu vị $\rightarrow$ Nút **&quot;Thêm vào đơn&quot;**.</li>
+<li>Bảng lưới (DataGrid Table): Hiển thị từng dòng với các cột: STT, Tên món, Size, Topping, Số lượng, Đơn giá, Thành tiền, và nút [Xóa dòng].</li>
+<li>Tự động cộng dồn: Khi thêm món mới vào lưới, hệ thống tự động tính:</li>
+<p>$$\text{Thành tiền dòng} = (\text{Đơn giá món} + \text{Giá size} + \sum \text{Giá topping}) \times \text{Số lượng}$$</p>
+<p>Đồng thời cập nhật tức thời ô *Tạm tính tiền hàng* ở cửa sổ Master.</p>
+<p>3. **Quy trình thực thi Transaction (Đảm bảo toàn vẹn dữ liệu):**</p>
+<li>Khi bấm nút **&quot;LƯU HÓA ĐƠN&quot;**:</li>
+<p>1. Khởi tạo `Database Transaction`.</p>
+<p>2. Kiểm tra tồn kho của tất cả sản phẩm trong lưới Detail. Nếu có món không đủ tồn kho $\rightarrow$ Thông báo hủy và Rollback.</p>
+<p>3. Insert bản ghi Master vào bảng `DonHang`, lấy về `maDonHang` vừa sinh tự động.</p>
+<p>4. Lặp qua từng dòng của lưới Detail $\rightarrow$ Insert vào bảng `ChiTietDonHang` với khóa ngoại `maDonHang`.</p>
+<p>5. Cập nhật giảm `soLuongTon` của các sản phẩm tương ứng trong bảng `SanPham`.</p>
+<p>6. Cập nhật tăng `soLuotDaDung` của `MaGiamGia` (nếu có áp dụng).</p>
+<p>7. Gọi lệnh `COMMIT TRANSACTION`. Nếu có bất kỳ lỗi nào xảy ra $\rightarrow$ Gọi `ROLLBACK TRANSACTION` để khôi phục toàn bộ trạng thái ban đầu, tránh sinh dữ liệu rác.</p>
+<hr/>
+<h1>MỤC 6. CÀI ĐẶT 2 MODULE VÀ ÁP DỤNG MẪU THIẾT KẾ (DESIGN PATTERN)</h1>
+<h3>6.1. Áp dụng Mẫu thiết kế cho Module 1: Template Method Pattern &amp; Singleton Pattern</h3>
+<h4>A. Mẫu Template Method (Behavioral Pattern):</h4>
+<li>**Lý do lựa chọn:** Việc lưu một bản ghi dữ liệu vào CSDL cần tuân thủ nghiêm ngặt một chuỗi các bước chuẩn mực để tránh lỗi hệ thống. Mẫu Template Method giúp đóng gói thuật toán chung thành một khung phương thức cố định `SaveDataProcess()`, đồng thời cho phép lớp con tùy biến chi tiết nghiệp vụ (validation, kiểm tra trùng tên, lưu file ảnh).</li>
+<li>**Cấu trúc cài đặt (C# / Java):**</li>
+<pre><code>// 1. Lớp trừu tượng định nghĩa khung quy trình
+public abstract class BaseDataProcessor&lt;T&gt;
+{
+    // Template Method - Cố định các bước thực thi
+    public bool ExecuteProcess(T entity)
+    {
+        if (!ValidateInput(entity)) return false;
+        if (!CheckUniqueConstraints(entity)) return false;
+        ProcessMedia(entity);
+        if (!SaveToDatabase(entity)) return false;
+        NotifySuccess();
+        return true;
+    }
+
+    protected abstract bool ValidateInput(T entity);
+    protected abstract bool CheckUniqueConstraints(T entity);
+    protected virtual void ProcessMedia(T entity) { } // Hook
+    protected abstract bool SaveToDatabase(T entity);
+    protected virtual void NotifySuccess() 
+    { 
+        Console.WriteLine(&quot;Cập nhật dữ liệu thành công!&quot;); 
+    }
+}
+
+// 2. Lớp cài đặt cụ thể cho Form Cập nhật Sản phẩm
+public class ProductDataProcessor : BaseDataProcessor&lt;ProductDto&gt;
+{
+    protected override bool ValidateInput(ProductDto product)
+    {
+        if (string.IsNullOrWhiteSpace(product.TenSanPham))
+            throw new Exception(&quot;Tên sản phẩm không được để trống!&quot;);
+        if (product.GiaCoBan &lt;= 0)
+            throw new Exception(&quot;Giá bán phải lớn hơn 0 VNĐ!&quot;);
+        return true;
+    }
+
+    protected override bool CheckUniqueConstraints(ProductDto product)
+    {
+        // Kiểm tra xem tên sản phẩm đã có trong bảng SanPham chưa
+        bool isExist = DatabaseHelper.GetInstance().CheckExists(
+            &quot;SELECT COUNT(1) FROM SanPham WHERE tenSanPham = @ten AND maSanPham != @id&quot;, 
+            product.TenSanPham, product.MaSanPham);
+        if (isExist)
+            throw new Exception(&quot;Tên đồ uống đã tồn tại! Vui lòng chọn tên khác.&quot;);
+        return true;
+    }
+
+    protected override void ProcessMedia(ProductDto product)
+    {
+        // Upload ảnh và nhận lại URL ảnh chuẩn
+        if (!string.IsNullOrEmpty(product.LocalImagePath))
+        {
+            product.AnhSanPham = CloudStorageService.Upload(product.LocalImagePath);
+        }
+    }
+
+    protected override bool SaveToDatabase(ProductDto product)
+    {
+        // Thực thi lệnh SQL Insert hoặc Update
+        return DatabaseHelper.GetInstance().ExecuteNonQuery(
+            &quot;INSERT INTO SanPham (maDanhMuc, tenSanPham, giaCoBan, anhSanPham, moTa, soLuongTon, conKinhDoanh) &quot; +
+            &quot;VALUES (@cat, @name, @price, @img, @desc, @stock, @status)&quot;, product);
+    }
+}
+</code></pre>
+<h4>B. Mẫu Singleton (Creational Pattern):</h4>
+<li>**Lý do lựa chọn:** Đảm bảo duy nhất một đối tượng kết nối `DatabaseHelper` hoặc `DbContext` được khởi tạo trong toàn bộ vòng đời ứng dụng, giúp tiết kiệm tài nguyên bộ nhớ và tránh xung đột đường truyền.</li>
+<hr/>
+<h3>6.2. Áp dụng Mẫu thiết kế cho Module 2: Builder Pattern &amp; Strategy Pattern</h3>
+<h4>A. Mẫu Builder (Creational Pattern):</h4>
+<li>**Lý do lựa chọn:** Đối tượng `DonHang` trong bài toán Master - Detail là một đối tượng rất phức tạp, được lắp ghép từ nhiều thành phần: thông tin khách hàng (Master), các dòng món chi tiết (Detail), áp dụng chính sách giảm giá (Voucher), và cộng cước phí vận chuyển. Mẫu Builder cho phép tạo dựng đơn hàng từng bước một cách trực quan, tách rời tiến trình xây dựng phức tạp ra khỏi biểu diễn thực tế của đối tượng.</li>
+<li>**Cấu trúc cài đặt (C# / Java):**</li>
+<pre><code>// 1. Interface Builder
+public interface IOrderBuilder
+{
+    IOrderBuilder SetCustomerInfo(string name, string phone, string address);
+    IOrderBuilder AddOrderItem(int productId, string productName, int? sizeId, 
+                             List&lt;int&gt; toppingIds, int quantity, decimal unitPrice, string note);
+    IOrderBuilder SetShippingFee(decimal distanceKm);
+    IOrderBuilder ApplyDiscount(IPromotionStrategy strategy, string voucherCode);
+    Order Build();
+}
+
+// 2. Concrete Builder
+public class OrderBuilder : IOrderBuilder
+{
+    private Order _order = new Order();
+
+    public IOrderBuilder SetCustomerInfo(string name, string phone, string address)
+    {
+        _order.TenNguoiNhan = name;
+        _order.SoDienThoaiNhan = phone;
+        _order.DiaChiNhan = address;
+        _order.NgayDat = DateTime.Now;
+        return this;
+    }
+
+    public IOrderBuilder AddOrderItem(int productId, string productName, int? sizeId, 
+                                      List&lt;int&gt; toppingIds, int quantity, decimal unitPrice, string note)
+    {
+        var item = new OrderDetail
+        {
+            MaSanPham = productId,
+            MaKichCo = sizeId,
+            SoLuong = quantity,
+            DonGia = unitPrice,
+            GhiChu = note,
+            ThanhTien = unitPrice * quantity
+        };
+        _order.ChiTietDonHangs.Add(item);
+        _order.TienHang += item.ThanhTien;
+        return this;
+    }
+
+    public IOrderBuilder SetShippingFee(decimal distanceKm)
+    {
+        // 5.000 VNĐ / km, tối thiểu 10.000 VNĐ
+        _order.PhiGiaoHang = Math.Max(10000, distanceKm * 5000);
+        return this;
+    }
+
+    public IOrderBuilder ApplyDiscount(IPromotionStrategy strategy, string voucherCode)
+    {
+        if (strategy != null)
+        {
+            _order.GiamGiaDon = strategy.CalculateDiscount(_order.TienHang);
+        }
+        return this;
+    }
+
+    public Order Build()
+    {
+        _order.TongThanhToan = _order.TienHang + _order.PhiGiaoHang - _order.GiamGiaDon;
+        if (_order.TongThanhToan &lt; 0) _order.TongThanhToan = 0;
+        return _order;
+    }
+}
+</code></pre>
+<h4>B. Mẫu Strategy (Behavioral Pattern):</h4>
+<li>**Lý do lựa chọn:** Nghiệp vụ tính giảm giá voucher của quán Cafe rất đa dạng: giảm theo phần trăm (có mức trần), giảm trừ tiền trực tiếp, miễn phí vận chuyển. Mẫu Strategy giúp cô lập từng thuật toán tính tiền thành các lớp độc lập, dễ dàng thay đổi linh hoạt trong lúc chạy (Runtime) mà không làm sửa đổi mã nguồn lớp `Order`.</li>
+<pre><code>// Strategy Interface
+public interface IPromotionStrategy
+{
+    decimal CalculateDiscount(decimal subtotal);
+}
+
+// Giảm theo % có trần tối đa
+public class PercentageDiscountStrategy : IPromotionStrategy
+{
+    private decimal _percent;
+    private decimal _maxDiscount;
+
+    public PercentageDiscountStrategy(decimal percent, decimal maxDiscount)
+    {
+        _percent = percent;
+        _maxDiscount = maxDiscount;
+    }
+
+    public decimal CalculateDiscount(decimal subtotal)
+    {
+        decimal discount = subtotal * (_percent / 100);
+        return Math.Min(discount, _maxDiscount);
+    }
+}
+
+// Giảm một số tiền cố định
+public class FixedAmountDiscountStrategy : IPromotionStrategy
+{
+    private decimal _amount;
+    public FixedAmountDiscountStrategy(decimal amount) =&gt; _amount = amount;
+    public decimal CalculateDiscount(decimal subtotal) =&gt; Math.Min(_amount, subtotal);
+}
+</code></pre>
+<hr/>
+<h1>MỤC 7. CÀI ĐẶT 2 FORM TRÊN VÀ ĐƯA GIAO DIỆN CHƯƠNG TRÌNH VÀO BÁO CÁO</h1>
+<h3>7.1. Thiết kế bản vẽ bố cục giao diện (Wireframe UI chi tiết)</h3>
+<h4>A. Giao diện Form 1: Cập nhật đồ uống (1 Bảng `SanPham`)</h4>
+<p>*(Đáp ứng tiêu chuẩn: Đầy đủ điều khiển DatePicker, FileUpload, Checkbox, Textarea, Bắt lỗi trực quan)*</p>
+<pre><code>+----------------------------------------------------------------------------------------------------+
+|  HỆ THỐNG QUẢN LÝ CAFESHOP - CẬP NHẬT THỰC ĐƠN                                                     |
++----------------------------------------------------------------------------------------------------+
+|                                                                                                    |
+|  [THÔNG TIN MÓN NƯỚC]                                       [HÌNH ẢNH MINH HỌA]                    |
+|                                                                                                    |
+|  Mã sản phẩm:    [ SP0005            ] (Tự tăng)            +----------------------------+         |
+|                                                             |                            |         |
+|  Tên đồ uống (*):[ Trà Sữa Oolong Nướng ]                   |     [ HÌNH ẢNH MÓN ]       |         |
+|                  (*) Ràng buộc Unique: Không trùng          |     (Hiển thị Preview)     |         |
+|                                                             |                            |         |
+|  Danh mục (*):   [ Trà sữa Đặc trưng          |v]           +----------------------------+         |
+|                                                             [ Chọn ảnh... ] [ Xóa ảnh ]            |
+|  Giá niêm yết(*):[ 45,000            ] VNĐ                                                         |
+|                                                             Trạng thái mở bán:                     |
+|  Số lượng tồn:   [ 300               ] Ly                   [X] Đang kinh doanh (conKinhDoanh)     |
+|                                                                                                    |
+|  Ngày cập nhật:  [ 17/11/2026        ] [Lịch DatePicker]    Lưu ý: (*) Trường bắt buộc nhập        |
+|                                                                                                    |
+|  Mô tả hương vị &amp; Công thức (Kiểu Text dài):                                                       |
+|  +----------------------------------------------------------------------------------------------+  |
+|  | Lá trà oolong rang đậm đà hòa quyện cùng sữa béo thơm nồng nàn hương vị caramel đặc trưng...  |  |
+|  +----------------------------------------------------------------------------------------------+  |
+|                                                                                                    |
+|  [ LƯU THÔNG TIN ]            [ NHẬP LẠI (RESET) ]            [ XÓA MÓN ]            [ ĐÓNG ]      |
++----------------------------------------------------------------------------------------------------+
+</code></pre>
+<h4>B. Giao diện Form 2: Lập hóa đơn đặt đồ uống (Master - Detail: 2 cửa sổ/vùng)</h4>
+<p>*(Đáp ứng tiêu chuẩn: 2 vùng Master &amp; Detail rõ rệt, tính toán tiền tự động theo thời gian thực)*</p>
+<pre><code>+-------------------------------------------------------------------------------------------------------------+
+|  LẬP ĐƠN ĐẶT HÀNG TRỰC TUYẾN / HÓA ĐƠN BÁN HÀNG (MASTER - DETAIL)                                           |
++-------------------------------------------------------------------------------------------------------------+
+|  [CỬA SỔ MASTER: THÔNG TIN TIÊU ĐỀ ĐƠN HÀNG]                                                                |
+|  Mã hóa đơn: [ DH20261117-001      ] (Tự sinh)          Ngày lập:   [ 17/11/2026 12:45 ] [Lịch]          |
+|  Khách nhận: [ Bùi Thanh Tùng      ]                   Số ĐT (*):  [ 0987654321       ]                  |
+|  Địa chỉ:    [ Số 12 Chùa Láng, Đống Đa, Hà Nội                                                           ] |
+|  Thanh toán: [ Chuyển khoản VNPAY |v]                  Khoảng cách:[ 3.2 ] km -&gt; Phí ship: [ 16,000 ] VNĐ   |
++-------------------------------------------------------------------------------------------------------------+
+|  [CỬA SỔ DETAIL: NHẬP VÀ HIỂN THỊ CÁC DÒNG MÓN NƯỚC]                                                        |
+|  Món nước:   [ Trà Sữa Oolong Nướng |v]  Size: [ Size L (+8k) |v]  Số lượng: [ 2 ]                             |
+|  Topping:    [ [X] Trân châu đen (+5k)   [X] Kem Cheese (+10k) ]                                            |
+|  Khẩu vị:    [ 50% đường, ít đá, trân châu riêng                  ]  --&gt; [ + THÊM DÒNG VÀO HÓA ĐƠN ]        |
+|                                                                                                             |
+|  LƯỚI CHI TIẾT SẢN PHẨM TRONG ĐƠN (ORDER DETAIL GRID):                                                      |
+|  +----+----------------------+------+-------------------------+-----+----------+-----------+-------------+  |
+|  | STT| Tên đồ uống          | Size | Topping kèm             | SL  | Đơn giá  | Thành tiền| Thao tác    |  |
+|  +----+----------------------+------+-------------------------+-----+----------+-----------+-------------+  |
+|  | 1  | Trà Sữa Oolong Nướng | L    | Trân châu đen, Kem Ches | 2   | 68,000   | 136,000   | [Xóa]       |  |
+|  | 2  | Cà phê Muối Biển     | M    | Không                   | 1   | 35,000   | 35,000    | [Xóa]       |  |
+|  | 3  | Trà Đào Cam Sả       | L    | Thạch đào               | 1   | 48,000   | 48,000    | [Xóa]       |  |
+|  +----+----------------------+------+-------------------------+-----+----------+-----------+-------------+  |
++-------------------------------------------------------------------------------------------------------------+
+|  [TỔNG HỢP &amp; THANH TOÁN]                                                                                    |
+|  Tiền hàng tạm tính: 219,000 VNĐ       Voucher: [ CHAOBANMOI ] [ Áp dụng ] -&gt; Giảm: -30,000 VNĐ (Strategy)  |
+|  Phí vận chuyển:      16,000 VNĐ       (Giảm 20% tối đa 30k)                                                |
+|                                                                                                             |
+|  ===&gt; TỔNG CỘNG THANH TOÁN: 205,000 VNĐ                                                                     |
+|                                                                                                             |
+|  [ LƯU ĐƠN HÀNG (COMMIT TRANSACTION) ]                             [ HỦY ĐƠN HÀNG ]                         |
++-------------------------------------------------------------------------------------------------------------+
+</code></pre>
+<h3>7.2. Hướng dẫn chụp ảnh minh chứng đưa vào báo cáo bản in</h3>
+<p>Khi hoàn thiện báo cáo để nộp cho thầy Dũng, bạn cần dán 4 hình ảnh thực tế chụp từ chương trình:</p>
+<p>1. **Ảnh 1 - Vận hành Form 1 thành công:** Chụp toàn bộ Form 1 khi nhập đầy đủ thông tin (có ảnh Preview hiển thị, ngày giờ đã chọn).</p>
+<p>2. **Ảnh 2 - Test ràng buộc lỗi Form 1:** Chụp màn hình khi cố tình nhập trùng tên món nước hoặc nhập giá bán bằng $0$, giao diện bật thông báo lỗi vi phạm ràng buộc.</p>
+<p>3. **Ảnh 3 - Vận hành Form 2 Master - Detail:** Chụp màn hình Form 2 có đủ thông tin Master (Người nhận, địa chỉ, phí ship), lưới Detail có ít nhất 2 - 3 dòng sản phẩm, voucher đã áp dụng và tổng tiền đã tính toán chính xác.</p>
+<p>4. **Ảnh 4 - Kiểm tra dữ liệu trong CSDL:** Chụp màn hình kết quả chạy câu lệnh `SELECT * FROM DonHang` và `SELECT * FROM ChiTietDonHang` trong SQL Server Management Studio / DBeaver chứng minh 2 bảng đã được ghi nhận dữ liệu đồng thời theo đúng mã khóa ngoại.</p>
+<hr/>
+<h3>TÀI LIỆU THAM KHẢO</h3>
+<p>1. ThS. Trần Văn Dũng, *Bài giảng Đặc tả Phần mềm*, Trường Đại học Giao thông Vận tải.</p>
+<p>2. Erich Gamma, Richard Helm, Ralph Johnson, John Vlissides, *Design Patterns: Elements of Reusable Object-Oriented Software*, Addison-Wesley.</p>
+<p>3. Microsoft Docs, *Entity Framework Core &amp; Transaction Management in ASP.NET Core*.</p>
+<p>4. Robert C. Martin, *Clean Architecture: A Craftsman&#x27;s Guide to Software Structure and Design*.</p>
+</body></html>

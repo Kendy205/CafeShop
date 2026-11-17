@@ -7,6 +7,8 @@ import {
     toggleFeedbackVisibility,
     deleteReply,
 } from '../../redux/actions/admin/adminFeedbackAction'
+import { adminProductService } from '../../services/admin/AdminProductService'
+import { unwrapApi } from '../../utils/helpers/api'
 import { AppToast } from '../../components/common/AppNotification'
 import AppPagination from '../../components/common/AppPagination'
 import dayjs from 'dayjs'
@@ -31,11 +33,16 @@ export default function StaffFeedbackPage() {
     )
 
     // Filters matching Backend Specification
+    const [productIdFilter, setProductIdFilter] = useState(null)
     const [ratingFilter, setRatingFilter] = useState(null)
     const [hasImagesFilter, setHasImagesFilter] = useState(null)
     const [isVisibleFilter, setIsVisibleFilter] = useState(null)
     const [isRepliedFilter, setIsRepliedFilter] = useState(null)
     const [sortByFilter, setSortByFilter] = useState('newest')
+
+    // Product options for filter
+    const [productList, setProductList] = useState([])
+    const [loadingProducts, setLoadingProducts] = useState(false)
 
     const [replyModalOpen, setReplyModalOpen] = useState(false)
     const [selectedFeedback, setSelectedFeedback] = useState(null)
@@ -43,12 +50,36 @@ export default function StaffFeedbackPage() {
     const [submittingReply, setSubmittingReply] = useState(false)
     const [togglingId, setTogglingId] = useState(null)
 
+    useEffect(() => {
+        let isMounted = true
+        const fetchProducts = async () => {
+            try {
+                setLoadingProducts(true)
+                const res = await adminProductService.getProducts({ pageNumber: 1, pageSize: 100 })
+                const data = unwrapApi(res)
+                const items = data?.items || (Array.isArray(data) ? data : [])
+                if (isMounted) {
+                    setProductList(items)
+                }
+            } catch {
+                // Non-blocking
+            } finally {
+                if (isMounted) setLoadingProducts(false)
+            }
+        }
+        fetchProducts()
+        return () => {
+            isMounted = false
+        }
+    }, [])
+
     const loadData = useCallback(
         (p = 1) => {
             dispatch(
                 fetchAllFeedbacks({
                     pageNumber: p,
                     pageSize: 10,
+                    productId: productIdFilter || undefined,
                     rating: ratingFilter,
                     hasImages: hasImagesFilter,
                     isVisible: isVisibleFilter,
@@ -57,7 +88,7 @@ export default function StaffFeedbackPage() {
                 })
             )
         },
-        [dispatch, ratingFilter, hasImagesFilter, isVisibleFilter, isRepliedFilter, sortByFilter]
+        [dispatch, productIdFilter, ratingFilter, hasImagesFilter, isVisibleFilter, isRepliedFilter, sortByFilter]
     )
 
     useEffect(() => {
@@ -125,6 +156,7 @@ export default function StaffFeedbackPage() {
     }
 
     const hasActiveFilters =
+        productIdFilter !== null ||
         ratingFilter !== null ||
         hasImagesFilter !== null ||
         isVisibleFilter !== null ||
@@ -132,6 +164,7 @@ export default function StaffFeedbackPage() {
         sortByFilter !== 'newest'
 
     const handleResetFilters = () => {
+        setProductIdFilter(null)
         setRatingFilter(null)
         setHasImagesFilter(null)
         setIsVisibleFilter(null)
@@ -169,6 +202,23 @@ export default function StaffFeedbackPage() {
             {/* Filter Controls (Apple style) */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white/80 backdrop-blur-xl p-4 rounded-[24px] border border-black/[0.05] shadow-apple">
                 <div className="flex flex-wrap items-center gap-2.5">
+                    {/* Product Filter */}
+                    <Select
+                        placeholder="Lọc theo món"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        loading={loadingProducts}
+                        value={productIdFilter || undefined}
+                        onChange={(val) => setProductIdFilter(val ?? null)}
+                        className="apple-select min-w-[200px]"
+                        popupClassName="apple-select-dropdown"
+                        options={productList.map((p) => ({
+                            value: p.productId,
+                            label: `${p.name} (SP #${p.productId})`,
+                        }))}
+                    />
+
                     {/* Rating Filter */}
                     <Select
                         placeholder="Lọc số sao"
@@ -380,9 +430,14 @@ export default function StaffFeedbackPage() {
                                                 )}
                                             </div>
                                             {fb.productId && (
-                                                <div className="text-[11px] text-[#86868B] font-medium mt-0.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setProductIdFilter(fb.productId)}
+                                                    className="text-[11px] text-[#86868B] hover:text-[#0071E3] font-medium mt-0.5 cursor-pointer hover:underline text-left block"
+                                                    title="Bấm để lọc theo món này"
+                                                >
                                                     Mã món: #{fb.productId}
-                                                </div>
+                                                </button>
                                             )}
                                         </div>
                                     </div>

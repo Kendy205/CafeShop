@@ -1,6 +1,4 @@
-import { message } from 'antd'
-import { AppToast, AppConfirm } from '../../components/common/AppNotification'
-
+import { AppToast } from '../../components/common/AppNotification'
 
 export const buildProductFormData = (form, selectedSizes, toppingIds = []) => {
     if (!form.name || !form.categoryId || form.basePrice === '' || form.basePrice === null) {
@@ -35,15 +33,8 @@ export const buildProductFormData = (form, selectedSizes, toppingIds = []) => {
 
     let finalStockQuantity = 0
     if (sizeListToSubmit.length > 0) {
+        // Tồn kho luôn đồng bộ với tổng số lượng của các size con
         finalStockQuantity = totalSizeStock
-        if (form.stockQuantity !== '' && form.stockQuantity !== null && form.stockQuantity !== undefined) {
-            const inputStock = Number(form.stockQuantity)
-            if (inputStock !== totalSizeStock) {
-                AppToast.warning(`Tổng số lượng các size (${totalSizeStock}) không khớp với tổng tồn kho bạn nhập (${inputStock})! Vui lòng sửa lại hoặc để trống.`)
-                return null
-            }
-            finalStockQuantity = inputStock
-        }
     } else {
         // Sản phẩm không có size: lấy tồn kho trực tiếp từ ô nhập
         if (form.stockQuantity !== '' && form.stockQuantity !== null && form.stockQuantity !== undefined) {

@@ -9,7 +9,6 @@ import {
     Form, 
     Image, 
     Select,
-    Tag,
     Space,
     Avatar,
     Popconfirm,
@@ -17,7 +16,6 @@ import {
 } from 'antd'
 import { 
     MessageOutlined, 
-    CheckCircleOutlined, 
     UserOutlined, 
     DeleteOutlined, 
     EditOutlined,
@@ -33,6 +31,8 @@ import {
     deleteReply,
     deleteFeedback
 } from '../../../redux/actions/admin/adminFeedbackAction'
+import { adminProductService } from '../../../services/admin/AdminProductService'
+import { unwrapApi } from '../../../utils/helpers/api'
 import { AppToast } from '../../../components/common/AppNotification'
 import AdminTable from '../../../components/admin/common/AdminTable'
 
@@ -46,27 +46,56 @@ export default function AdminFeedbackPage() {
     const { feedbacks, total, page, pageSize, loading, actionLoading } = useSelector(s => s.admin.feedback)
 
     // Filters matching Backend Specification
+    const [filterProductId, setFilterProductId] = useState(null)
     const [filterRating, setFilterRating] = useState(null)
     const [filterHasImages, setFilterHasImages] = useState(null)
     const [filterIsVisible, setFilterIsVisible] = useState(null)
     const [filterIsReplied, setFilterIsReplied] = useState(null)
     const [filterSortBy, setFilterSortBy] = useState('newest')
     
+    // Product options for filter
+    const [productList, setProductList] = useState([])
+    const [loadingProducts, setLoadingProducts] = useState(false)
+
     const [isReplyModalVisible, setIsReplyModalVisible] = useState(false)
     const [currentFeedback, setCurrentFeedback] = useState(null)
     const [form] = Form.useForm()
+
+    useEffect(() => {
+        let isMounted = true
+        const fetchProducts = async () => {
+            try {
+                setLoadingProducts(true)
+                const res = await adminProductService.getProducts({ pageNumber: 1, pageSize: 100 })
+                const data = unwrapApi(res)
+                const items = data?.items || (Array.isArray(data) ? data : [])
+                if (isMounted) {
+                    setProductList(items)
+                }
+            } catch {
+                // Non-blocking: fail gracefully
+            } finally {
+                if (isMounted) setLoadingProducts(false)
+            }
+        }
+        fetchProducts()
+        return () => {
+            isMounted = false
+        }
+    }, [])
 
     const loadData = useCallback((p = 1, pSize = 10) => {
         dispatch(fetchAllFeedbacks({
             pageNumber: p,
             pageSize: pSize,
+            productId: filterProductId || undefined,
             rating: filterRating,
             hasImages: filterHasImages,
             isVisible: filterIsVisible,
             isReplied: filterIsReplied,
             sortBy: filterSortBy
         }))
-    }, [dispatch, filterRating, filterHasImages, filterIsVisible, filterIsReplied, filterSortBy])
+    }, [dispatch, filterProductId, filterRating, filterHasImages, filterIsVisible, filterIsReplied, filterSortBy])
 
     useEffect(() => {
         loadData(1, pageSize || 10)
@@ -126,9 +155,10 @@ export default function AdminFeedbackPage() {
         }
     }
 
-    const hasActiveFilters = filterRating !== null || filterHasImages !== null || filterIsVisible !== null || filterIsReplied !== null || filterSortBy !== 'newest'
+    const hasActiveFilters = filterProductId !== null || filterRating !== null || filterHasImages !== null || filterIsVisible !== null || filterIsReplied !== null || filterSortBy !== 'newest'
 
     const handleResetFilters = () => {
+        setFilterProductId(null)
         setFilterRating(null)
         setFilterHasImages(null)
         setFilterIsVisible(null)
@@ -176,9 +206,14 @@ export default function AdminFeedbackPage() {
                                 </span>
                             )}
                             {record.productId && (
-                                <span className="text-[10px] text-slate-400 font-medium">
+                                <button
+                                    type="button"
+                                    onClick={() => setFilterProductId(record.productId)}
+                                    className="text-[10px] text-slate-400 hover:text-sky-600 font-medium hover:underline cursor-pointer transition-colors"
+                                    title="Bấm để lọc theo món này"
+                                >
                                     SP #{record.productId}
-                                </span>
+                                </button>
                             )}
                         </div>
                     </div>
@@ -417,6 +452,23 @@ export default function AdminFeedbackPage() {
             {/* Filter Toolbar Matching Backend Specification */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white/80 backdrop-blur-xl p-4 rounded-[24px] border border-black/[0.06] shadow-apple">
                 <div className="flex flex-wrap items-center gap-2.5">
+                    {/* 0. Product Filter */}
+                    <Select 
+                        placeholder="Lọc theo món"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        loading={loadingProducts}
+                        value={filterProductId || undefined}
+                        className="apple-select min-w-[200px]"
+                        popupClassName="apple-select-dropdown"
+                        onChange={(val) => setFilterProductId(val ?? null)}
+                        options={productList.map(p => ({
+                            value: p.productId,
+                            label: `${p.name} (SP #${p.productId})`
+                        }))}
+                    />
+
                     {/* 1. Rating Filter */}
                     <Select 
                         placeholder="Lọc số sao"

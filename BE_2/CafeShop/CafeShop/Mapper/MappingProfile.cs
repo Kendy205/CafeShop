@@ -46,7 +46,7 @@ namespace CafeShop.Mapper
             // ==========================================
             CreateMap<Product, ProductResponseDto>()
                 .ForMember(dest => dest.ProductSizes, opt => opt.MapFrom(src => src.ProductSizes))
-                .ForMember(dest => dest.ProductToppings, opt => opt.MapFrom(src => src.ProductToppings))
+                .ForMember(dest => dest.ProductToppings, opt => opt.MapFrom(src => src.ProductToppings != null ? src.ProductToppings.Where(pt => pt.Topping == null || !pt.Topping.IsDeleted) : null))
                 .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : ""))
                 .ForMember(dest => dest.StockQuantity, opt => opt.MapFrom(src => src.ProductSizes != null && src.ProductSizes.Any() ? (int?)null : src.StockQuantity))
                 .ForMember(dest => dest.TotalFeedbacks, opt => opt.MapFrom(src => src.Feedbacks != null ? src.Feedbacks.Count(f => f.IsVisible) : 0))

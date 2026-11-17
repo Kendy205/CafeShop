@@ -201,26 +201,35 @@ export default function AdminProductPage() {
         {
             title: 'Thống kê',
             key: 'stats',
-            render: (_, record) => (
-                <div className="flex flex-col text-[11px] text-slate-500 gap-1">
-                    {record.createdAt && (
+            render: (_, record) => {
+                const stock = record.totalStock ?? record.stockQuantity ?? 0
+                return (
+                    <div className="flex flex-col text-[11px] text-slate-500 gap-1">
                         <div>
-                            <span className="font-semibold text-slate-600">Ngày tạo:</span>{' '}
-                            {new Date(record.createdAt).toLocaleDateString('vi-VN')}
+                            <span className="font-semibold text-slate-600">Tổng tồn:</span>{' '}
+                            <span className={`font-bold font-mono ${stock > 0 ? 'text-emerald-700' : 'text-rose-600'}`}>
+                                {stock}
+                            </span>
                         </div>
-                    )}
-                    {record.viewCount !== undefined && (
-                        <div>
-                            <span className="font-semibold text-slate-600">Lượt xem:</span> {record.viewCount}
-                        </div>
-                    )}
-                    {record.salesCount !== undefined && (
-                        <div>
-                            <span className="font-semibold text-slate-600">Đã bán:</span> {record.salesCount}
-                        </div>
-                    )}
-                </div>
-            ),
+                        {record.createdAt && (
+                            <div>
+                                <span className="font-semibold text-slate-600">Ngày tạo:</span>{' '}
+                                {new Date(record.createdAt).toLocaleDateString('vi-VN')}
+                            </div>
+                        )}
+                        {record.viewCount !== undefined && (
+                            <div>
+                                <span className="font-semibold text-slate-600">Lượt xem:</span> {record.viewCount}
+                            </div>
+                        )}
+                        {record.salesCount !== undefined && (
+                            <div>
+                                <span className="font-semibold text-slate-600">Đã bán:</span> {record.salesCount}
+                            </div>
+                        )}
+                    </div>
+                )
+            },
         },
         {
             title: 'Trạng Thái',

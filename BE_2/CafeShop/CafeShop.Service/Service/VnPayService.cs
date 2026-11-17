@@ -71,6 +71,7 @@ namespace CafeShop.Service.Service
             vnpay.AddRequestData("vnp_OrderType", "other");
             vnpay.AddRequestData("vnp_ReturnUrl", _settings.ReturnUrl);
             vnpay.AddRequestData("vnp_TxnRef", txnRef);
+            
 
             return vnpay.CreateRequestUrl(_settings.BaseUrl, _settings.HashSecret);
         }

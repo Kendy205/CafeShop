@@ -32,6 +32,7 @@ namespace CafeShop.Model
         public int StockQuantity { get; set; } = 0;
 
         public bool IsAvailable { get; set; } = true;
+        public bool IsDeleted { get; set; } = false;
         public virtual ICollection<ProductTopping>? ProductToppings { get; set; }
     }
 }

@@ -145,7 +145,7 @@ namespace CafeShop.Service.Service
             if (request.Toppings != null && request.Toppings.Any())
             {
                 var toppingIds = request.Toppings.Select(t => t.ToppingId).Distinct().ToList();
-                var toppingsDict = (await _unitOfWork.Topping.GetAllAsync(t => toppingIds.Contains(t.ToppingId) && t.IsAvailable))
+                var toppingsDict = (await _unitOfWork.Topping.GetAllAsync(t => toppingIds.Contains(t.ToppingId) && t.IsAvailable && !t.IsDeleted))
                     .ToDictionary(t => t.ToppingId);
 
                 foreach (var topSelection in request.Toppings)

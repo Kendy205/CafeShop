@@ -13,6 +13,7 @@ import {
     getPaymentStatusConfig,
     PAYMENT_LABEL,
 } from '../../../utils/constants/OrderConstants'
+import { Tooltip } from 'antd'
 import CancelReasonModal from './CancelReasonModal'
 import { AppToast } from '../../common/AppNotification'
 
@@ -215,15 +216,28 @@ export default function OrderDetailModal({ orderId, onClose, onStatusUpdated }) 
                                                 <div className="flex flex-wrap items-center gap-2 sm:gap-3">
                                                     {detail.timeline.map((step, idx) => {
                                                         const stepCfg = getStatusConfig(step.status)
+                                                        const matchedHistory =
+                                                            (step.historyId && orderHistory?.find((h) => h.historyId === step.historyId)) ||
+                                                            orderHistory?.find(
+                                                                (h) => h.status === step.status && h.changedAt === step.changedAt
+                                                            ) ||
+                                                            orderHistory?.[idx]
+                                                        const stepNote = step.note || matchedHistory?.note
+
                                                         return (
                                                             <div key={idx} className="flex items-center gap-2">
-                                                                <div className={`flex items-center gap-2 rounded-2xl px-3 py-1.5 border text-xs shadow-2xs ${stepCfg.color || 'bg-slate-50 text-slate-700 border-slate-200'}`}>
-                                                                    <span className={`w-2 h-2 rounded-full shrink-0 ${stepCfg.dot || 'bg-slate-400'}`} />
-                                                                    <div className="min-w-0">
-                                                                        <p className="font-bold truncate">{step.statusName || stepCfg.label}</p>
-                                                                        <p className="text-[10px] opacity-75 font-medium">{formatDate(step.changedAt)}</p>
+                                                                <Tooltip
+                                                                    title={stepNote || stepCfg.label}
+                                                                    placement="top"
+                                                                >
+                                                                    <div className={`flex items-center gap-2 rounded-2xl px-3 py-1.5 border text-xs shadow-2xs cursor-pointer hover:shadow-sm transition-all ${stepCfg.color || 'bg-slate-50 text-slate-700 border-slate-200'}`}>
+                                                                        <span className={`w-2 h-2 rounded-full shrink-0 ${stepCfg.dot || 'bg-slate-400'}`} />
+                                                                        <div className="min-w-0">
+                                                                            <p className="font-bold truncate">{step.statusName || stepCfg.label}</p>
+                                                                            <p className="text-[10px] opacity-75 font-medium">{formatDate(step.changedAt)}</p>
+                                                                        </div>
                                                                     </div>
-                                                                </div>
+                                                                </Tooltip>
                                                                 {idx < detail.timeline.length - 1 && (
                                                                     <span className="text-slate-300 font-bold text-xs select-none">→</span>
                                                                 )}

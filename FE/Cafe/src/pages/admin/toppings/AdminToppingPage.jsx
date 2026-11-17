@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { Modal, Switch, Upload, Button } from 'antd'
 import AdminTooltip from '../../../components/admin/common/AdminTooltip'
-import { EditOutlined, PlusOutlined, UploadOutlined, CoffeeOutlined } from '@ant-design/icons'
+import { EditOutlined, PlusOutlined, UploadOutlined, CoffeeOutlined, DeleteOutlined } from '@ant-design/icons'
 import {
     fetchAdminToppings,
     createAdminTopping,
     updateAdminTopping,
     toggleToppingAvailability,
+    deleteAdminTopping,
 } from '../../../redux/actions/admin/adminToppingAction'
 import { formatVnd } from '../../../utils/helpers/format'
 import AdminTable from '../../../components/admin/common/AdminTable'
@@ -16,7 +17,7 @@ import AppButton from '../../../components/common/AppButton'
 import AppSearchBox from '../../../components/common/AppSearchBox'
 import { Formik, Form, Field } from 'formik'
 import * as Yup from 'yup'
-import { AppToast } from '../../../components/common/AppNotification'
+import { AppToast, AppConfirm } from '../../../components/common/AppNotification'
 
 
 const toppingSchema = Yup.object().shape({
@@ -110,6 +111,24 @@ export default function AdminToppingPage() {
         }
     }
 
+    const handleDelete = (id, name) => {
+        AppConfirm({
+            title: 'Xác nhận xóa topping',
+            content: `Bạn có chắc chắn muốn xóa topping "${name || id}"? Hành động này sẽ chuyển topping vào trạng thái đã xóa.`,
+            okText: 'Xóa topping',
+            danger: true,
+            cancelText: 'Hủy',
+            onOk: async () => {
+                const res = await dispatch(deleteAdminTopping(id))
+                if (deleteAdminTopping.fulfilled.match(res)) {
+                    AppToast.success('Xóa topping thành công!')
+                } else {
+                    AppToast.error(res.payload || 'Xóa topping thất bại!')
+                }
+            },
+        })
+    }
+
     const filteredItems = items.filter(t => t.name.toLowerCase().includes(searchText.toLowerCase()))
     const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize)
 
@@ -180,18 +199,29 @@ export default function AdminToppingPage() {
         {
             title: 'Thao tác',
             key: 'action',
-            width: 100,
+            width: 130,
             align: 'right',
             render: (_, record) => (
-                <AdminTooltip title="Chỉnh sửa topping">
-                    <button
-                        onClick={() => openModal(record)}
-                        className="admin-action-btn admin-action-btn-edit"
-                    >
-                        <EditOutlined />
-                        <span>Sửa</span>
-                    </button>
-                </AdminTooltip>
+                <div className="flex items-center justify-end gap-1.5">
+                    <AdminTooltip title="Chỉnh sửa topping">
+                        <button
+                            onClick={() => openModal(record)}
+                            className="admin-action-btn admin-action-btn-edit"
+                        >
+                            <EditOutlined />
+                            <span>Sửa</span>
+                        </button>
+                    </AdminTooltip>
+                    <AdminTooltip title="Xóa topping">
+                        <button
+                            onClick={() => handleDelete(record.toppingId, record.name)}
+                            className="admin-action-btn admin-action-btn-delete"
+                        >
+                            <DeleteOutlined className="text-red-500" />
+                            <span>Xóa</span>
+                        </button>
+                    </AdminTooltip>
+                </div>
             ),
         },
     ]

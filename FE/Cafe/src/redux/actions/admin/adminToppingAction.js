@@ -49,3 +49,15 @@ export const toggleToppingAvailability = createAsyncThunk(
         }
     }
 )
+
+export const deleteAdminTopping = createAsyncThunk(
+    'adminTopping/delete',
+    async (id, { rejectWithValue }) => {
+        try {
+            await adminToppingService.deleteTopping(id)
+            return id
+        } catch (error) {
+            return rejectWithValue(pickErrorMessage(error, 'Lỗi khi xóa topping'))
+        }
+    }
+)

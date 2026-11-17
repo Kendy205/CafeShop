@@ -673,7 +673,7 @@ namespace CafeShop.Services.Services
                 : new Dictionary<(int, int), ProductSize>();
 
             var toppingsDict = toppingIds.Any()
-                ? (await _unitOfWork.Topping.GetAllAsync(t => toppingIds.Contains(t.ToppingId)))
+                ? (await _unitOfWork.Topping.GetAllAsync(t => toppingIds.Contains(t.ToppingId) && !t.IsDeleted))
                     .ToDictionary(t => t.ToppingId)
                 : new Dictionary<int, Topping>();
 
