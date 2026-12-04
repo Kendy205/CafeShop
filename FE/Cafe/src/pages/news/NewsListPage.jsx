@@ -4,6 +4,7 @@ import { getPublicNews } from '../../redux/actions/user/newsAction'
 import NewsCard from '../../components/news/NewsCard'
 import { NewsCardSkeleton, NewsListEmpty, NewsListError } from '../../components/news/NewsListStates'
 import AppPagination from '../../components/common/AppPagination'
+import AppSearchBox from '../../components/common/AppSearchBox'
 
 const PAGE_SIZE = 10
 
