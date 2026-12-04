@@ -14,6 +14,7 @@ using CafeShop.Service.IService.Admin;
 using CafeShop.Service.Service.Admin;
 using CafeShop.Realtime;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -83,8 +84,14 @@ builder.Services.AddScoped<IStoreProfileService, StoreProfileService>();
 builder.Services.AddScoped<IVnPayService, VnPayService>();
 builder.Services.Configure<VnPaySettings>(builder.Configuration.GetSection("VnPay"));
 // CẤU HÌNH CORS 
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>();
+if (allowedOrigins == null || allowedOrigins.Length == 0)
+{
+    allowedOrigins = new[] { "http://localhost:5173", "http://localhost:3000", "http://localhost:5174" };
+}
+
 builder.Services.AddCors(o => o.AddPolicy("FE", p => p
-    .WithOrigins("http://localhost:5173", "http://localhost:3000", "http://localhost:5174")
+    .WithOrigins(allowedOrigins)
     .AllowAnyHeader()
     .AllowAnyMethod()
     .AllowCredentials()));
@@ -143,6 +150,12 @@ builder.Services.AddSignalR();
 
 var app = builder.Build();
 
+// Tin cậy header từ Reverse Proxy (Nginx SSL termination)
+app.UseForwardedHeaders(new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -150,7 +163,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (!string.Equals(Environment.GetEnvironmentVariable("DISABLE_HTTPS_REDIRECTION"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    app.UseHttpsRedirection();
+}
 app.UseCors("FE");
 app.UseAuthentication();
 app.UseAuthorization();
