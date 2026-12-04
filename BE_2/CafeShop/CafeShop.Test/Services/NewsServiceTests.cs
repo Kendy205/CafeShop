@@ -1,17 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Threading.Tasks;
 using CafeShop.Data.Repository.IRepository;
-using CafeShop.Repositories.IRepository;
 using CafeShop.Data.Repository.UnitOfWork;
-using CafeShop.DTO.News.Requests;
 using CafeShop.DTO.News.Responses;
 using CafeShop.Model;
+using CafeShop.Repositories.IRepository;
+using CafeShop.Service.Helpers;
 using CafeShop.Service.IService;
 using CafeShop.Service.Service;
-using CafeShop.Service.Helpers;
 using CafeShop.Uitls;
 using Moq;
 using Xunit;
@@ -32,6 +30,7 @@ namespace CafeShop.Test.Services
             _mockRedisCache = new Mock<IRedisCacheService>();
 
             _mockUnitOfWork.Setup(u => u.News).Returns(_mockNewsRepo.Object);
+            _mockRedisCache.Setup(c => c.GetVersionAsync("news:ver")).ReturnsAsync(1);
             _newsService = new NewsService(_mockUnitOfWork.Object, _mockRedisCache.Object);
         }
 
@@ -39,7 +38,7 @@ namespace CafeShop.Test.Services
         public async Task GetPublicNewsAsync_CacheHit_ReturnsCachedData()
         {
             // Arrange
-            var cacheKey = "cafeshop:news:all:page:1:size:10:keyword:none";
+            var cacheKey = "news:list:p1s10k:v1";
             var cachedData = new PagedResult<NewsListResponseDto>
             {
                 Items = new List<NewsListResponseDto> { new NewsListResponseDto { Title = "Cached News" } },
@@ -58,27 +57,27 @@ namespace CafeShop.Test.Services
             Assert.NotNull(result);
             Assert.Single(result.Items);
             Assert.Equal("Cached News", result.Items.First().Title);
-            _mockNewsRepo.Verify(r => r.GetAllAsync(It.IsAny<Expression<Func<News, bool>>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<Func<IQueryable<News>, IOrderedQueryable<News>>>()), Times.Never);
+            _mockNewsRepo.Verify(r => r.GetNewsSummaryAsync(It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<int>(), It.IsAny<int>()), Times.Never);
         }
 
         [Fact]
         public async Task GetPublicNewsAsync_CacheMiss_ReturnsDataFromRepository()
         {
             // Arrange
-            var cacheKey = "cafeshop:news:all:page:1:size:10:keyword:none";
-            
+            var cacheKey = "news:list:p1s10k:v1";
+
             _mockRedisCache.Setup(c => c.GetAsync<PagedResult<NewsListResponseDto>>(cacheKey))
                 .ReturnsAsync((PagedResult<NewsListResponseDto>?)null);
 
-            var newsList = new List<News>
+            var newsList = new List<NewsSummaryModel>
             {
-                new News { NewsId = 1, Title = "Repo News", Status = NewsStatus.Published, IsDeleted = false }
+                new NewsSummaryModel { NewsId = 1, Title = "Repo News", Status = NewsStatus.Published }
             };
 
-            _mockNewsRepo.Setup(r => r.CountAsync(It.IsAny<Expression<Func<News, bool>>>()))
+            _mockNewsRepo.Setup(r => r.CountNewsSummaryAsync(null, null, true))
                 .ReturnsAsync(1);
 
-            _mockNewsRepo.Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<News, bool>>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<Func<IQueryable<News>, IOrderedQueryable<News>>>()))
+            _mockNewsRepo.Setup(r => r.GetNewsSummaryAsync(null, null, true, 1, 10))
                 .ReturnsAsync(newsList);
 
             // Act
@@ -94,20 +93,20 @@ namespace CafeShop.Test.Services
         public async Task GetPublicNewsAsync_CacheMiss_CachesRepositoryResult()
         {
             // Arrange
-            var cacheKey = "cafeshop:news:all:page:1:size:10:keyword:none";
-            
+            var cacheKey = "news:list:p1s10k:v1";
+
             _mockRedisCache.Setup(c => c.GetAsync<PagedResult<NewsListResponseDto>>(cacheKey))
                 .ReturnsAsync((PagedResult<NewsListResponseDto>?)null);
 
-            var newsList = new List<News>
+            var newsList = new List<NewsSummaryModel>
             {
-                new News { NewsId = 1, Title = "Repo News", Status = NewsStatus.Published, IsDeleted = false }
+                new NewsSummaryModel { NewsId = 1, Title = "Repo News", Status = NewsStatus.Published }
             };
 
-            _mockNewsRepo.Setup(r => r.CountAsync(It.IsAny<Expression<Func<News, bool>>>()))
+            _mockNewsRepo.Setup(r => r.CountNewsSummaryAsync(null, null, true))
                 .ReturnsAsync(1);
 
-            _mockNewsRepo.Setup(r => r.GetAllAsync(It.IsAny<Expression<Func<News, bool>>>(), It.IsAny<string>(), It.IsAny<int?>(), It.IsAny<int?>(), It.IsAny<Func<IQueryable<News>, IOrderedQueryable<News>>>()))
+            _mockNewsRepo.Setup(r => r.GetNewsSummaryAsync(null, null, true, 1, 10))
                 .ReturnsAsync(newsList);
 
             // Act

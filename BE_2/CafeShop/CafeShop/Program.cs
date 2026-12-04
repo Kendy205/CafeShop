@@ -175,3 +175,5 @@ app.MapControllers();
 app.MapHub<NotificationHub>("/hubs/notification");
 
 app.Run();
+
+public partial class Program { }

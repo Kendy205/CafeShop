@@ -16,7 +16,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET CHARACTER SET utf8mb4;
 
-SET @PasswordHash = '$2a$11$9/wZ.5Y0a4Qk3tC/L32gL.N3lD6M2rC9hRj2yI1vK1j7N6F7bOQW2';
+SET @PasswordHash = '$2a$11$6LkhZj7JWdQLj6lgFlQK9OKrUvbED8y5hHalt4kRDIso4VC2oKD12';
 
 DELIMITER $$
 
