@@ -82,6 +82,7 @@ CREATE TABLE `Toppings` (
     `ImageUrl` varchar(500) CHARACTER SET utf8mb4 NULL,
     `StockQuantity` int NOT NULL,
     `IsAvailable` tinyint(1) NOT NULL,
+    `IsDeleted` tinyint(1) NOT NULL DEFAULT 0,
     CONSTRAINT `PK_Toppings` PRIMARY KEY (`ToppingId`)
 ) CHARACTER SET=utf8mb4;
 
@@ -243,6 +244,7 @@ CREATE TABLE `Orders` (
     `ShippingDiscount` decimal(18,2) NOT NULL,
     `ShippingFee` decimal(18,2) NOT NULL,
     `DistanceKm` double NOT NULL,
+    `CancelReason` varchar(500) CHARACTER SET utf8mb4 NULL,
     CONSTRAINT `PK_Orders` PRIMARY KEY (`OrderId`),
     CONSTRAINT `FK_Orders_Addresses_AddressId` FOREIGN KEY (`AddressId`) REFERENCES `Addresses` (`AddressId`) ON DELETE CASCADE,
     CONSTRAINT `FK_Orders_Users_UserId` FOREIGN KEY (`UserId`) REFERENCES `Users` (`UserId`) ON DELETE CASCADE,

@@ -5,6 +5,8 @@ WORKDIR /app
 # Khai báo ARG để nhận biến môi trường lúc build (từ docker-compose)
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
+ARG VITE_MAPBOX_TOKEN
+ENV VITE_MAPBOX_TOKEN=$VITE_MAPBOX_TOKEN
 
 # Copy package.json và package-lock.json (nếu có)
 COPY package*.json ./
