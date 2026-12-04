@@ -23,8 +23,8 @@ export default function DashboardStatsGrid({ summary, avgRevenue, totalOrdersCou
             iconColor: 'text-emerald-500',
             bgGlow: 'from-emerald-500/10 via-teal-500/5 to-transparent',
             badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            trend: '+12.5%',
-            isPositive: true,
+            trend: (summary?.totalRevenue || 0) > 0 ? 'Trong kỳ' : 'Chưa có',
+            isPositive: (summary?.totalRevenue || 0) > 0,
             patternColor: 'rgba(16, 185, 129, 0.08)',
         },
         {
@@ -47,8 +47,8 @@ export default function DashboardStatsGrid({ summary, avgRevenue, totalOrdersCou
             iconColor: 'text-indigo-500',
             bgGlow: 'from-indigo-500/10 via-purple-500/5 to-transparent',
             badgeBg: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-            trend: 'Tích cực',
-            isPositive: true,
+            trend: (summary?.newUsersCount || 0) > 0 ? 'Khách mới' : 'Chưa có',
+            isPositive: (summary?.newUsersCount || 0) > 0,
             patternColor: 'rgba(99, 102, 241, 0.08)',
         },
         {
@@ -59,8 +59,8 @@ export default function DashboardStatsGrid({ summary, avgRevenue, totalOrdersCou
             iconColor: 'text-amber-500',
             bgGlow: 'from-amber-500/10 via-orange-500/5 to-transparent',
             badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
-            trend: 'Bán chạy',
-            isPositive: true,
+            trend: (summary?.totalProductsSold || 0) > 0 ? 'Đã bán' : 'Chưa có',
+            isPositive: (summary?.totalProductsSold || 0) > 0,
             patternColor: 'rgba(245, 158, 11, 0.08)',
         },
         {
@@ -71,8 +71,8 @@ export default function DashboardStatsGrid({ summary, avgRevenue, totalOrdersCou
             iconColor: 'text-pink-500',
             bgGlow: 'from-pink-500/10 via-rose-500/5 to-transparent',
             badgeBg: 'bg-pink-50 text-pink-700 border-pink-200',
-            trend: 'Phản hồi',
-            isPositive: true,
+            trend: (summary?.totalFeedbacks || 0) > 0 ? `${summary?.averageFeedbackRating?.toFixed(1) || '0.0'} ★` : 'Chưa có',
+            isPositive: (summary?.totalFeedbacks || 0) > 0,
             patternColor: 'rgba(236, 72, 153, 0.08)',
         }
     ]
@@ -116,7 +116,7 @@ export default function DashboardStatsGrid({ summary, avgRevenue, totalOrdersCou
                                 {stat.subtext}
                             </span>
                             <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${stat.badgeBg}`}>
-                                {stat.isPositive ? <ArrowUpOutlined className="text-[9px]" /> : <ArrowDownOutlined className="text-[9px]" />}
+                                {stat.isPositive && <ArrowUpOutlined className="text-[9px]" />}
                                 {stat.trend}
                             </span>
                         </div>

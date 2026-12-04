@@ -85,7 +85,12 @@ const getVoucherValidationSchema = (isUpdate = false) =>
                 return true
             })
             .nullable(),
-        startDate: Yup.string().required('Chọn ngày bắt đầu'),
+        startDate: Yup.string()
+            .required('Chọn ngày bắt đầu')
+            .test('not-in-past', 'Ngày bắt đầu không được ở trong quá khứ!', function (value) {
+                if (!value) return true
+                return new Date(value).getTime() >= Date.now() - 60000
+            }),
         endDate: Yup.string()
             .required('Chọn ngày kết thúc')
             .test('is-after-start', 'Ngày kết thúc phải lớn hơn ngày bắt đầu!', function (value) {
@@ -94,7 +99,7 @@ const getVoucherValidationSchema = (isUpdate = false) =>
                 return new Date(value).getTime() > new Date(startDate).getTime()
             })
             .test('not-in-past', 'Ngày kết thúc không được ở trong quá khứ!', function (value) {
-                if (isUpdate || !value) return true
+                if (!value) return true
                 return new Date(value).getTime() > Date.now()
             }),
         usageLimit: Yup.number().when('targetType', {
@@ -125,6 +130,12 @@ const getVoucherValidationSchema = (isUpdate = false) =>
 function toInputDate(value) {
     if (!value) return ''
     return String(value).slice(0, 16)
+}
+
+function getNowInputDate() {
+    const now = new Date()
+    const pad = (n) => String(n).padStart(2, '0')
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}`
 }
 
 function toPayload(values, isEditing) {
@@ -277,7 +288,10 @@ export default function VoucherFormModal({
                 onSubmit={handleSubmit}
                 enableReinitialize
             >
-                {({ values, errors, touched, setFieldValue }) => (
+                {({ values, errors, touched, setFieldValue }) => {
+                    const minNow = getNowInputDate()
+                    const minEndDate = values.startDate && values.startDate > minNow ? values.startDate : minNow
+                    return (
                     <Form className="flex flex-col">
                         <div className="space-y-3.5 px-5 py-4 max-h-[78vh] overflow-y-auto">
                             {/* 1. Mã Voucher & Mô tả */}
@@ -466,6 +480,7 @@ export default function VoucherFormModal({
                                     <Field
                                         name="startDate"
                                         type="datetime-local"
+                                        min={minNow}
                                         className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-bold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200"
                                     />
                                     {touched.startDate && errors.startDate && (
@@ -480,6 +495,7 @@ export default function VoucherFormModal({
                                     <Field
                                         name="endDate"
                                         type="datetime-local"
+                                        min={minEndDate}
                                         className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3 py-2 text-xs font-bold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200"
                                     />
                                     {touched.endDate && errors.endDate && (
@@ -773,7 +789,8 @@ export default function VoucherFormModal({
                             </button>
                         </div>
                     </Form>
-                )}
+                    )
+                }}
             </Formik>
         </Modal>
     )
