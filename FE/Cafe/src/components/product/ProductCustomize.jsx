@@ -312,7 +312,7 @@ export default function ProductCustomize({ detail, sizes, toppings, error, isAut
                                     +{t.quantity} {t.unit}
                                 </span>
                                 <span className="text-sky-800 font-semibold">
-                                    {formatVnd(Number(t.price) * t.quantity * quantity)}
+                                    +{formatVnd(Number(t.price) * t.quantity)}/ly
                                 </span>
                                 <button
                                     type="button"

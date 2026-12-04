@@ -9,7 +9,8 @@ import {
 } from '@ant-design/icons'
 import { formatVnd } from '../../../utils/helpers/format'
 import { useState } from 'react'
-import { Modal, Pagination, Spin } from 'antd'
+import { Modal, Spin } from 'antd'
+import AppPagination from '../../common/AppPagination'
 import { adminOrderService } from '../../../services/admin/AdminOrderService'
 import { unwrapApi, normalizePagedResult } from '../../../utils/helpers/api'
 import AdminModalBanner from '../common/AdminModalBanner'
@@ -265,19 +266,16 @@ export default function DashboardTopCustomers({ topCustomers, dates }) {
                                 </div>
                             )}
 
-                            {totalOrders > 0 && (
-                                <div className="flex justify-end pt-3 border-t border-slate-100">
-                                    <Pagination 
-                                        current={currentPage} 
-                                        total={totalOrders} 
-                                        pageSize={5} 
-                                        onChange={handlePageChange}
-                                        showSizeChanger={false}
-                                        size="small"
-                                        className="custom-admin-pagination"
-                                    />
-                                </div>
-                            )}
+                            <AppPagination
+                                current={currentPage}
+                                total={totalOrders}
+                                pageSize={5}
+                                onChange={handlePageChange}
+                                showTotal={false}
+                                size="small"
+                                border={false}
+                                className="pt-3 border-t border-slate-100 !py-0 !items-end"
+                            />
                         </div>
                     )}
                 </div>

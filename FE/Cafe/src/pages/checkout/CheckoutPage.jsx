@@ -4,6 +4,7 @@ import { useCheckoutMap } from '../../hooks/checkout/useCheckoutMap'
 import { useDispatch, useSelector } from 'react-redux'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { message } from 'antd'
+import { AppToast } from '../../components/common/AppNotification'
 
 // Redux Actions & Slices
 import { getAddresses } from '../../redux/actions/user/addressAction'
@@ -34,6 +35,9 @@ import {
 const TAB_SAVED = 'saved'
 const TAB_MAP = 'map'
 
+// Regex số điện thoại chuẩn Việt Nam (0 hoặc +84 theo sau bởi 9-10 số)
+const VIETNAM_PHONE_REGEX = /^(0|\+84)\d{9,10}$/
+
 /**
  * CheckoutPage Component
  * Trang thanh toán & đặt hàng tích hợp Mapbox tính khoảng cách và phí vận chuyển tự động.
@@ -55,7 +59,7 @@ export default function CheckoutPage() {
     const { user } = useSelector((s) => s.app.auth)
     const addresses = useSelector((s) => s.user.address.items)
     const vouchers = useSelector((s) => s.user.voucher.items)
-    const { submitting, error } = useSelector((s) => s.user.order)
+    const { submitting } = useSelector((s) => s.user.order)
 
     // Đọc config cửa hàng từ store (gồm có latitude, longitude)
     const { profile: storeProfile } = useSelector((s) => s.app.storeProfile || {})
@@ -163,8 +167,12 @@ export default function CheckoutPage() {
         applyVoucher
     } = useCheckoutVoucher(isBuyNow, buyNowItems, currentDistanceKm)
 
-    // ── Kiểm tra điều kiện Submit ──────────────────────────────────────────
-    const mapValid = Boolean(mapAddress) && Boolean(recipientName.trim()) && Boolean(phone.trim())
+    // ── Kiểm tra điều kiện Submit & Validation SĐT ──────────────────────────
+    const trimmedPhone = phone.trim()
+    const isPhoneValid = VIETNAM_PHONE_REGEX.test(trimmedPhone)
+    const phoneHasError = Boolean(trimmedPhone) && !isPhoneValid
+
+    const mapValid = Boolean(mapAddress) && Boolean(recipientName.trim()) && isPhoneValid
     const hasValidAddress =
         addressTab === TAB_SAVED
             ? Boolean(selectedAddressId) && !distanceCalculating
@@ -175,6 +183,10 @@ export default function CheckoutPage() {
     // ── Submit Đơn Hàng ────────────────────────────────────────────────────
     const submit = async (e) => {
         e.preventDefault()
+        if (addressTab === TAB_MAP && !isPhoneValid) {
+            AppToast.warning('Số điện thoại người nhận không hợp lệ (VD: 0987654321)!')
+            return
+        }
         if (!canSubmit) return
 
         let payload = {
@@ -270,11 +282,6 @@ export default function CheckoutPage() {
             <form onSubmit={submit} className="grid gap-6 lg:grid-cols-3">
                 <div className="space-y-4 lg:col-span-2">
                     <h1 className="text-2xl font-bold text-slate-800">Thanh toán</h1>
-                    {error && (
-                        <p className="rounded-3xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700">
-                            {error}
-                        </p>
-                    )}
 
                     {/* ── Khối Địa chỉ giao hàng ── */}
                     <section className="rounded-2xl bg-white p-5 shadow-xs">
@@ -350,9 +357,18 @@ export default function CheckoutPage() {
                                             value={phone}
                                             onChange={(e) => setPhone(e.target.value)}
                                             placeholder="0987654321"
-                                            className="w-full rounded-3xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-200"
+                                            className={`w-full rounded-3xl border px-3 py-2 text-sm outline-none transition ${
+                                                phoneHasError
+                                                    ? 'border-red-400 bg-red-50/20 text-red-900 focus:border-red-500 focus:ring-1 focus:ring-red-200'
+                                                    : 'border-slate-200 focus:border-sky-500 focus:ring-1 focus:ring-sky-200'
+                                            }`}
                                             required={addressTab === TAB_MAP}
                                         />
+                                        {phoneHasError && (
+                                            <p className="mt-1 text-[11px] font-medium text-red-600">
+                                                Số điện thoại không hợp lệ (VD: 0987654321 hoặc +84...)
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
 
@@ -368,9 +384,11 @@ export default function CheckoutPage() {
                                         <span>
                                             {!recipientName.trim()
                                                 ? 'Vui lòng nhập tên người nhận để giao hàng'
-                                                : !phone.trim()
+                                                : !trimmedPhone
                                                     ? 'Vui lòng nhập số điện thoại người nhận'
-                                                    : 'Vui lòng tìm kiếm hoặc click chọn vị trí giao hàng trên bản đồ'}
+                                                    : !isPhoneValid
+                                                        ? 'Số điện thoại không đúng định dạng (VD: 0987654321)'
+                                                        : 'Vui lòng tìm kiếm hoặc click chọn vị trí giao hàng trên bản đồ'}
                                         </span>
                                     </div>
                                 )}

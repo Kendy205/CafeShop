@@ -75,7 +75,7 @@ namespace CafeShop.DTO.Voucher.Responses
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Ngày kết thúc không được để trống")]
         public DateTime EndDate { get; set; }
 
-        [System.ComponentModel.DataAnnotations.Range(1, int.MaxValue, ErrorMessage = "Giới hạn sử dụng phải từ 1 trở lên")]
+        [System.ComponentModel.DataAnnotations.Range(0, int.MaxValue, ErrorMessage = "Giới hạn sử dụng không hợp lệ")]
         public int UsageLimit { get; set; }
 
         // Dành riêng cho loại USER (Tặng riêng)

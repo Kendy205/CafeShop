@@ -22,11 +22,11 @@ namespace CafeShop.Controllers.Admin
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetAllVouchers([FromQuery] int pageNumber = 1, [FromQuery] int pageSize = 10)
+        public async Task<IActionResult> GetAllVouchers([FromQuery] AdminVoucherFilterDto filter)
         {
             try
             {
-                var result = await _voucherService.GetAllVouchersAsync(pageNumber, pageSize);
+                var result = await _voucherService.GetAllVouchersAsync(filter);
                 return Ok(ApiResponse<PagedResult<VoucherDto>>.Succeeded(result, 200, "Lấy danh sách voucher thành công!"));
             }
             catch (Exception ex)

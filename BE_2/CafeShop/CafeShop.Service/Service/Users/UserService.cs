@@ -44,7 +44,7 @@ namespace CafeShop.Service.Service
             if (request.AvatarFile != null && request.AvatarFile.Length > 0)
             {
                 // Bước 2.1: Tải ảnh MỚI lên Cloudinary
-                var uploadResult = await _photoService.AddPhotoAsync(request.AvatarFile);
+                var uploadResult = await _photoService.AddPhotoAsync(request.AvatarFile, subFolder: "users", publicId: $"avatar_user_{user.UserId}");
 
                 if (uploadResult.Error != null)
                 {
@@ -52,7 +52,7 @@ namespace CafeShop.Service.Service
                 }
 
                 // Bước 2.2: Xóa ảnh CŨ trên Cloudinary (Nếu user đã từng có ảnh trước đó)
-                if (!string.IsNullOrEmpty(user.AvatarPublicId))
+                if (!string.IsNullOrEmpty(user.AvatarPublicId) && user.AvatarPublicId != uploadResult.PublicId)
                 {
                     await _photoService.DeletePhotoAsync(user.AvatarPublicId);
                 }

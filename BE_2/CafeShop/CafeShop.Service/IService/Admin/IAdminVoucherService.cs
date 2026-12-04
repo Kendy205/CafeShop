@@ -6,7 +6,7 @@ namespace CafeShop.Service.IService.Admin
 {
     public interface IAdminVoucherService
     {
-        Task<CafeShop.Service.Helpers.PagedResult<VoucherDto>> GetAllVouchersAsync(int pageNumber, int pageSize);
+        Task<CafeShop.Service.Helpers.PagedResult<VoucherDto>> GetAllVouchersAsync(AdminVoucherFilterDto filter);
         Task<VoucherDto?> GetVoucherByIdAsync(int id);
         Task<VoucherDto> CreateVoucherAsync(CreateVoucherDto dto);
         Task<VoucherDto> UpdateVoucherAsync(int id, UpdateVoucherDto dto);

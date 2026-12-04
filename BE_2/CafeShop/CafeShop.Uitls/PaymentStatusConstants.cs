@@ -16,6 +16,6 @@ namespace CafeShop.Uitls
 
         // Nhà cung cấp thanh toán
         public const string ProviderVNPay = "VNPAY";
-        public const string ProviderMoMo = "MOMO";
+       // public const string ProviderMoMo = "MOMO";
     }
 }

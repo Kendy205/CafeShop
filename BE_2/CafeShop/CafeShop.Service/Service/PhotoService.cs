@@ -30,7 +30,7 @@ namespace CafeShop.Service.Service
             _maxFileSizeMB = config.Value.MaxFileSizeMB > 0 ? config.Value.MaxFileSizeMB : 5;
         }
         
-        public async Task<ImageUploadResult> AddPhotoAsync(IFormFile file)
+        public async Task<ImageUploadResult> AddPhotoAsync(IFormFile file, string? subFolder = null, string? publicId = null)
         {
             if (file == null || file.Length == 0)
             {
@@ -59,14 +59,39 @@ namespace CafeShop.Service.Service
 
             var uploadResult = new ImageUploadResult();
 
+            // Xác định thư mục lưu trữ trên Cloudinary 
+            const string rootFolder = "CafeShop";
+            string targetFolder = rootFolder;
+            if (!string.IsNullOrWhiteSpace(subFolder))
+            {
+                var cleanedSub = subFolder.Trim().Trim('/');
+                targetFolder = cleanedSub.StartsWith(rootFolder, StringComparison.OrdinalIgnoreCase)
+                    ? cleanedSub
+                    : $"{rootFolder}/{cleanedSub}";
+            }
+
+            // Cấu hình Transformation phù hợp (Nếu là avatar người dùng thì focus vào khuôn mặt)
+            var transformation = new Transformation().Height(500).Width(500).Crop("fill");
+            if (!string.IsNullOrWhiteSpace(subFolder) && (subFolder.Contains("user", StringComparison.OrdinalIgnoreCase) || subFolder.Contains("avatar", StringComparison.OrdinalIgnoreCase)))
+            {
+                transformation = transformation.Gravity("face");
+            }
+
             using var stream = file.OpenReadStream();
             var uploadParams = new ImageUploadParams
             {
                 File = new FileDescription(file.FileName, stream),
-                // Tự động cắt ảnh về hình vuông 500x500 tập trung vào khuôn mặt/vật thể chính
-                Transformation = new Transformation().Height(500).Width(500).Crop("fill").Gravity("face"),
-                Folder = "CafeShop" // Tự tạo folder trên Cloudinary cho gọn
+                Transformation = transformation,
+                Folder = targetFolder
             };
+
+            // Tùy biến publicId 
+            if (!string.IsNullOrWhiteSpace(publicId))
+            {
+                uploadParams.PublicId = publicId.Trim();
+                uploadParams.Overwrite = true;
+                uploadParams.Invalidate = true;
+            }
 
             uploadResult = await _cloudinary.UploadAsync(uploadParams);
 

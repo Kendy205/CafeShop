@@ -71,6 +71,7 @@ namespace CafeShop.Service.Service
             vnpay.AddRequestData("vnp_OrderType", "other");
             vnpay.AddRequestData("vnp_ReturnUrl", _settings.ReturnUrl);
             vnpay.AddRequestData("vnp_TxnRef", txnRef);
+            
 
             return vnpay.CreateRequestUrl(_settings.BaseUrl, _settings.HashSecret);
         }
@@ -277,18 +278,18 @@ namespace CafeShop.Service.Service
                     await _unitOfWork.SaveAsync();
                     await transaction.CommitAsync();
 
-                    // Bắn thông báo Realtime nếu thành công
+                    // Bắn thông báo Realtime nếu thanh toán thành công
                     if (isSuccess)
                     {
                         try
                         {
-                            // 1. Báo cho khách hàng
-                            await _signalRService.NotifyOrderStatusToUserAsync(order.UserId, order.OrderId, "Thanh toán thành công");
-
-                            // 2. Báo cho nhóm quản lý đơn (Staff & Admin) để chuẩn bị làm món
                             var user = await _unitOfWork.User.GetFirstOrDefaultAsync(u => u.UserId == order.UserId);
                             string customerName = user?.FullName ?? user?.Username ?? "Khách hàng";
 
+                            // 1. Báo trạng thái thanh toán thành công cho khách hàng
+                            await _signalRService.NotifyOrderStatusToUserAsync(order.UserId, order.OrderId, "Thanh toán thành công");
+
+                            // 2. Báo nhận đơn mới cho nhóm quản lý đơn (Staff & Admin) để chuẩn bị pha chế món
                             await _signalRService.NotifyOrderEventAsync(new OrderNotificationDto
                             {
                                 OrderId = order.OrderId,
@@ -298,12 +299,15 @@ namespace CafeShop.Service.Service
                                 PaymentMethod = PaymentMethodConstants.VNPAY,
                                 PaymentStatus = PaymentStatusConstants.Paid,
                                 OrderStatus = order.CurrentStatus,
-                                Message = $"Đơn hàng #{order.OrderId} ({order.TotalAmount:N0}đ) của khách hàng {customerName} đã thanh toán VNPay thành công!",
-                                NotificationType = NotificationTypes.PaymentSuccess,
+                                Message = $"Khách hàng {customerName} vừa đặt đơn hàng mới #{order.OrderId} (VNPay đã thanh toán - {order.TotalAmount:N0}đ).",
+                                NotificationType = NotificationTypes.NewOrder,
                                 ActionUserId = order.UserId,
                                 ActionUserName = customerName,
                                 CreatedAt = DateTimeHelper.VietnamNow
                             });
+
+                            // 3. Báo nhận đơn mới cho Admin (kênh chuông / thông báo quản trị)
+                            await _signalRService.NotifyNewOrderToAdminsAsync(order.OrderId, customerName);
                         }
                         catch { /* Ignore notification error */ }
                     }

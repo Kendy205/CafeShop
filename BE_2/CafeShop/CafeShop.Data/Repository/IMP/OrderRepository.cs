@@ -2,6 +2,7 @@ using CafeShop.Data;
 using CafeShop.Data.Repository.IMP;
 using CafeShop.Model;
 using CafeShop.Repositories.IRepository;
+using CafeShop.Uitls;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -143,6 +144,10 @@ namespace CafeShop.Repositories.Repository
             if (startDate.HasValue) query = query.Where(o => o.OrderDate >= startDate.Value);
             if (endDate.HasValue) query = query.Where(o => o.OrderDate <= endDate.Value);
 
+            // Đơn online chưa thanh toán không tính vào số lượng đơn Chờ xác nhận của nhân viên
+            query = query.Where(o => o.CurrentStatus != OrderStatus.Pending ||
+                (o.PaymentMethod == PaymentMethodConstants.COD || o.PaymentStatus == PaymentStatusConstants.Paid));
+
             var stats = await query
                 .GroupBy(o => o.CurrentStatus)
                 .Select(g => new { Status = g.Key ?? "Unknown", Count = g.Count() })
@@ -172,7 +177,16 @@ namespace CafeShop.Repositories.Repository
 
             if (!string.IsNullOrWhiteSpace(status))
             {
-                query = query.Where(o => o.CurrentStatus == status);
+                if (string.Equals(status, OrderStatus.Pending, StringComparison.OrdinalIgnoreCase))
+                {
+                    // Ở tab "Chờ xác nhận" của nhân viên, chỉ hiển thị đơn COD hoặc đơn Online đã thanh toán thành công
+                    query = query.Where(o => o.CurrentStatus == OrderStatus.Pending &&
+                        (o.PaymentMethod == PaymentMethodConstants.COD || o.PaymentStatus == PaymentStatusConstants.Paid));
+                }
+                else
+                {
+                    query = query.Where(o => o.CurrentStatus == status);
+                }
             }
 
             if (startDate.HasValue)

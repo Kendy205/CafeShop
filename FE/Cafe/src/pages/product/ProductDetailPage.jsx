@@ -115,12 +115,10 @@ export default function ProductDetailPage() {
                     summary={summary}
                 />
             </div>
-
-            {/* Khối Sản phẩm liên quan cùng danh mục */}
-            <RelatedProductsSection productId={id || detail?.productId} />
-
             {/* Khối Thống kê & Danh sách đánh giá món (Feedback) */}
             <ProductFeedbackSection productId={id || detail?.productId} summary={summary} />
+            {/* Khối Sản phẩm liên quan cùng danh mục */}
+            <RelatedProductsSection productId={id || detail?.productId} />
         </div>
     )
 }

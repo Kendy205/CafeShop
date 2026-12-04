@@ -1,0 +1,13 @@
+{
+  "theme": "base",
+  "themeVariables": {
+    "primaryColor": "#ffffff",
+    "primaryTextColor": "#000000",
+    "primaryBorderColor": "#000000",
+    "lineColor": "#000000",
+    "secondaryColor": "#f4f4f5",
+    "tertiaryColor": "#ffffff",
+    "fontFamily": "Arial, sans-serif",
+    "fontSize": "17px"
+  }
+}

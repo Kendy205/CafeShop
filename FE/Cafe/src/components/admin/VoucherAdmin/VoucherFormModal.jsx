@@ -1,5 +1,5 @@
 import React from 'react'
-import { Modal, Select } from 'antd'
+import { Modal } from 'antd'
 import { Formik, Form, Field } from 'formik'
 import * as Yup from 'yup'
 import {
@@ -7,12 +7,8 @@ import {
     CloseOutlined,
     CalendarOutlined,
     DollarOutlined,
-    PercentageOutlined,
     ThunderboltOutlined,
-    InfoCircleOutlined,
-    CheckCircleFilled,
     GiftOutlined,
-    UserOutlined,
 } from '@ant-design/icons'
 import {
     DiscountType,
@@ -20,39 +16,111 @@ import {
     VoucherApplyType,
 } from '../../../utils/constants/VoucherConstants'
 
-const schema = Yup.object({
-    code: Yup.string().required('Vui lòng nhập mã voucher'),
-    description: Yup.string().required('Vui lòng nhập mô tả'),
-    targetType: Yup.string().required(),
-    applyType: Yup.string().required(),
-    discountType: Yup.string().required(),
-    discountValue: Yup.number().min(0, 'Giá trị không hợp lệ').required('Nhập giá trị giảm'),
-    minOrderValue: Yup.number().min(0, 'Giá trị không hợp lệ').nullable(),
-    maxDiscountAmount: Yup.number().min(0, 'Giá trị không hợp lệ').nullable(),
-    startDate: Yup.string().required('Chọn ngày bắt đầu'),
-    endDate: Yup.string()
-        .required('Chọn ngày kết thúc')
-        .test('is-greater', 'Ngày kết thúc phải lớn hơn ngày bắt đầu', function (value) {
-            const { startDate } = this.parent
-            if (!startDate || !value) return true
-            return new Date(value) > new Date(startDate)
+const getVoucherValidationSchema = (isUpdate = false) =>
+    Yup.object({
+        code: Yup.string()
+            .trim()
+            .required('Mã voucher không được để trống!'),
+        description: Yup.string().required('Vui lòng nhập mô tả chương trình'),
+        targetType: Yup.string()
+            .oneOf(
+                [VoucherTargetType.PUBLIC, VoucherTargetType.USER],
+                'Đối tượng áp dụng không hợp lệ! Chỉ chấp nhận PUBLIC hoặc USER.'
+            )
+            .required('Vui lòng chọn đối tượng áp dụng'),
+        applyType: Yup.string()
+            .oneOf(
+                [VoucherApplyType.ORDER, VoucherApplyType.SHIPPING],
+                'Loại áp dụng không hợp lệ! Chỉ chấp nhận ORDER hoặc SHIPPING.'
+            )
+            .required('Vui lòng chọn loại áp dụng'),
+        discountType: Yup.string()
+            .oneOf(
+                [DiscountType.FIXED, DiscountType.PERCENTAGE],
+                'Loại giảm giá không hợp lệ! Chỉ chấp nhận FIXED hoặc PERCENTAGE.'
+            )
+            .required('Vui lòng chọn loại giảm giá'),
+        discountValue: Yup.number()
+            .typeError('Giá trị giảm phải là số hợp lệ')
+            .required('Nhập giá trị giảm')
+            .test('validate-discount-value', function (value) {
+                const { discountType, minOrderValue } = this.parent
+                const num = Number(value)
+                const isPercentage = String(discountType).toUpperCase() === DiscountType.PERCENTAGE
+                const isFixed = String(discountType).toUpperCase() === DiscountType.FIXED
+
+                if (isPercentage) {
+                    if (num <= 0 || num > 100) {
+                        return this.createError({
+                            message: 'Giá trị giảm theo phần trăm phải lớn hơn 0% và không vượt quá 100%!',
+                        })
+                    }
+                } else if (isFixed) {
+                    if (num <= 0) {
+                        return this.createError({
+                            message: 'Giá trị tiền giảm cố định phải lớn hơn 0 VNĐ!',
+                        })
+                    }
+                    const minOrder = Number(minOrderValue || 0)
+                    if (minOrder > 0 && num > minOrder) {
+                        return this.createError({
+                            message: 'Mức giảm tiền cố định không được vượt quá giá trị đơn hàng tối thiểu!',
+                        })
+                    }
+                }
+                return true
+            }),
+        minOrderValue: Yup.number()
+            .typeError('Đơn hàng tối thiểu phải là số hợp lệ')
+            .min(0, 'Giá trị đơn hàng tối thiểu không hợp lệ!')
+            .nullable(),
+        maxDiscountAmount: Yup.number()
+            .typeError('Mức giảm tối đa phải là số hợp lệ')
+            .test('validate-max-discount', 'Mức giảm tối đa không hợp lệ!', function (value) {
+                const { discountType } = this.parent
+                const isPercentage = String(discountType).toUpperCase() === DiscountType.PERCENTAGE
+                if (isPercentage && value != null && value !== '') {
+                    if (Number(value) < 0) return false
+                }
+                return true
+            })
+            .nullable(),
+        startDate: Yup.string().required('Chọn ngày bắt đầu'),
+        endDate: Yup.string()
+            .required('Chọn ngày kết thúc')
+            .test('is-after-start', 'Ngày kết thúc phải lớn hơn ngày bắt đầu!', function (value) {
+                const { startDate } = this.parent
+                if (!startDate || !value) return true
+                return new Date(value).getTime() > new Date(startDate).getTime()
+            })
+            .test('not-in-past', 'Ngày kết thúc không được ở trong quá khứ!', function (value) {
+                if (isUpdate || !value) return true
+                return new Date(value).getTime() > Date.now()
+            }),
+        usageLimit: Yup.number().when('targetType', {
+            is: VoucherTargetType.PUBLIC,
+            then: (s) =>
+                s
+                    .typeError('Lượt dùng phải là số hợp lệ')
+                    .min(1, 'Tổng lượt sử dụng toàn hệ thống phải từ 1 trở lên!')
+                    .required('Tổng lượt sử dụng toàn hệ thống phải từ 1 trở lên!'),
+            otherwise: (s) => s.nullable(),
         }),
-    usageLimit: Yup.number().when('targetType', {
-        is: VoucherTargetType.PUBLIC,
-        then: (s) => s.min(1, 'Tối thiểu 1 lượt').required('Nhập giới hạn lượt dùng toàn hệ thống'),
-        otherwise: (s) => s.nullable(),
-    }),
-    usageLimitPerUser: Yup.number().when('targetType', {
-        is: VoucherTargetType.USER,
-        then: (s) => s.min(1, 'Tối thiểu 1 lượt/người').required('Nhập số lượt mỗi người được dùng'),
-        otherwise: (s) => s.nullable(),
-    }),
-    userIds: Yup.array().when('targetType', {
-        is: VoucherTargetType.USER,
-        then: (s) => s.min(1, 'Vui lòng chọn ít nhất 1 khách hàng được tặng mã'),
-        otherwise: (s) => s.nullable(),
-    }),
-})
+        usageLimitPerUser: Yup.number().when('targetType', {
+            is: VoucherTargetType.USER,
+            then: (s) =>
+                s
+                    .typeError('Lượt dùng mỗi người phải là số hợp lệ')
+                    .min(1, 'Số lượt sử dụng cho mỗi người dùng phải từ 1 trở lên!')
+                    .required('Số lượt sử dụng cho mỗi người dùng phải từ 1 trở lên!'),
+            otherwise: (s) => s.nullable(),
+        }),
+        userIds: Yup.array().when('targetType', {
+            is: VoucherTargetType.USER,
+            then: (s) => s.min(1, 'Vui lòng chọn ít nhất một người dùng để tặng mã giảm giá cá nhân!'),
+            otherwise: (s) => s.nullable(),
+        }),
+    })
 
 function toInputDate(value) {
     if (!value) return ''
@@ -104,12 +172,6 @@ export default function VoucherFormModal({
 }) {
     const [userSearchKeyword, setUserSearchKeyword] = React.useState('')
 
-    React.useEffect(() => {
-        if (!open) {
-            setUserSearchKeyword('')
-        }
-    }, [open])
-
     const emptyValues = {
         code: '',
         description: '',
@@ -146,6 +208,13 @@ export default function VoucherFormModal({
           }
         : emptyValues
 
+    const validationSchema = React.useMemo(() => getVoucherValidationSchema(Boolean(editing)), [editing])
+
+    const handleSubmit = (values) => {
+        const payload = toPayload(values, Boolean(editing))
+        onSubmit(payload)
+    }
+
     return (
         <Modal
             open={open}
@@ -153,7 +222,7 @@ export default function VoucherFormModal({
             footer={null}
             closeIcon={false}
             centered
-            width={680}
+            width={740}
             destroyOnClose
             styles={{
                 content: {
@@ -166,23 +235,23 @@ export default function VoucherFormModal({
             }}
         >
             {/* Header Banner */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 px-6 py-5 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 px-5 py-4 text-white">
                 <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-sky-500/20 blur-3xl pointer-events-none" />
                 <div className="absolute left-1/3 -bottom-10 h-32 w-32 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none" />
 
                 <div className="relative z-10 flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30">
-                            <TagOutlined className="text-2xl" />
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30">
+                            <TagOutlined className="text-xl" />
                         </div>
                         <div>
-                            <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
+                            <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-bold text-sky-300">
                                 <span>{editing ? 'Chỉnh Sửa Mã' : 'Tạo Mới Voucher'}</span>
                             </div>
-                            <h3 className="mt-1 text-lg font-black tracking-tight text-white">
+                            <h3 className="mt-0.5 text-base sm:text-lg font-black tracking-tight text-white">
                                 {editing ? `Cập Nhật Mã: ${editing.code}` : 'Tạo Mã Giảm Giá Mới'}
                             </h3>
-                            <p className="text-xs text-sky-200/80">
+                            <p className="text-[11px] text-sky-200/80">
                                 {editing
                                     ? 'Cập nhật lại giá trị khuyến mãi, thời hạn hoặc giới hạn lượt dùng.'
                                     : 'Thiết lập mã khuyến mãi mới để thu hút khách hàng.'}
@@ -201,97 +270,96 @@ export default function VoucherFormModal({
                 </div>
             </div>
 
-            {/* Formik Form with Sleek Styling */}
+            {/* Formik */}
             <Formik
-                enableReinitialize
                 initialValues={initialValues}
-                validationSchema={schema}
-                onSubmit={async (values) => {
-                    await onSubmit(toPayload(values, Boolean(editing)))
-                }}
+                validationSchema={validationSchema}
+                onSubmit={handleSubmit}
+                enableReinitialize
             >
-                {({ errors, touched, values, setFieldValue }) => (
-                    <Form className="max-h-[72vh] overflow-y-auto px-6 py-5 space-y-5 bg-white custom-scrollbar">
-                        {/* 1. Mã Voucher & Mô tả */}
-                        <div className="space-y-4">
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                <div className="md:col-span-1">
-                                    <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                                        Mã Voucher <span className="text-red-500">*</span>
-                                    </label>
-                                    <div className="relative">
-                                        <Field
-                                            name="code"
-                                            placeholder="VD: GIAM20K"
-                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-mono text-sm font-black text-sky-700 tracking-wider uppercase outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200"
-                                        />
+                {({ values, errors, touched, setFieldValue }) => (
+                    <Form className="flex flex-col">
+                        <div className="space-y-3.5 px-5 py-4 max-h-[78vh] overflow-y-auto">
+                            {/* 1. Mã Voucher & Mô tả */}
+                            <div className="space-y-3">
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                                    <div className="md:col-span-1">
+                                        <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                                            Mã Voucher <span className="text-red-500">*</span>
+                                        </label>
+                                        <div className="relative">
+                                            <Field
+                                                name="code"
+                                                placeholder="VD: GIAM20K"
+                                                className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-mono text-sm font-black text-sky-700 tracking-wider uppercase outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200"
+                                            />
+                                        </div>
+                                        {touched.code && errors.code && (
+                                            <p className="mt-1 text-xs font-medium text-red-500">{errors.code}</p>
+                                        )}
                                     </div>
-                                    {touched.code && errors.code && (
-                                        <p className="mt-1 text-xs font-medium text-red-500">{errors.code}</p>
-                                    )}
-                                </div>
 
-                                <div className="md:col-span-2">
+                                    <div className="md:col-span-2">
+                                        <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                                            Mô Tả Chương Trình <span className="text-red-500">*</span>
+                                        </label>
+                                        <Field
+                                            name="description"
+                                            placeholder="VD: Quà tri ân khách hàng giảm 20k cho đơn từ 100k..."
+                                            className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200"
+                                        />
+                                        {touched.description && errors.description && (
+                                            <p className="mt-1 text-xs font-medium text-red-500">{errors.description}</p>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* 2. Đối tượng & Loại Áp Dụng */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                                <div>
                                     <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                                        Mô Tả Chương Trình <span className="text-red-500">*</span>
+                                        Đối Tượng Áp Dụng
                                     </label>
                                     <Field
-                                        name="description"
-                                        placeholder="VD: Quà tri ân khách hàng giảm 20k cho đơn từ 100k..."
-                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-medium text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200"
-                                    />
-                                    {touched.description && errors.description && (
-                                        <p className="mt-1 text-xs font-medium text-red-500">{errors.description}</p>
-                                    )}
+                                        as="select"
+                                        name="targetType"
+                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200 cursor-pointer"
+                                    >
+                                        <option value={VoucherTargetType.PUBLIC}>
+                                            🌐 Ưu đãi chung (Ai cũng dùng được)
+                                        </option>
+                                        <option value={VoucherTargetType.USER}>
+                                            🎁 Dành riêng cho bạn (Tặng tài khoản)
+                                        </option>
+                                    </Field>
+                                </div>
+
+                                <div>
+                                    <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                                        Loại Áp Dụng
+                                    </label>
+                                    <Field
+                                        as="select"
+                                        name="applyType"
+                                        className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200 cursor-pointer"
+                                    >
+                                        <option value={VoucherApplyType.ORDER}>
+                                            🛒 Giảm tiền món trong đơn hàng
+                                        </option>
+                                        <option value={VoucherApplyType.SHIPPING}>
+                                            🚚 Giảm phí vận chuyển (Freeship)
+                                        </option>
+                                    </Field>
                                 </div>
                             </div>
-                        </div>
 
-                        {/* 2. Đối tượng & Loại Áp Dụng */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                                    Đối Tượng Áp Dụng
-                                </label>
-                                <Field
-                                    as="select"
-                                    name="targetType"
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200 cursor-pointer"
-                                >
-                                    <option value={VoucherTargetType.PUBLIC}>
-                                        🌐 Ưu đãi chung (Ai cũng dùng được)
-                                    </option>
-                                    <option value={VoucherTargetType.USER}>
-                                        🎁 Dành riêng cho bạn (Tặng tài khoản)
-                                    </option>
-                                </Field>
-                            </div>
-
-                            <div>
-                                <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                                    Loại Áp Dụng
-                                </label>
-                                <Field
-                                    as="select"
-                                    name="applyType"
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-xs font-bold text-slate-800 outline-none transition focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-200 cursor-pointer"
-                                >
-                                    <option value={VoucherApplyType.ORDER}>
-                                        🛒 Giảm tiền món trong đơn hàng
-                                    </option>
-                                    <option value={VoucherApplyType.SHIPPING}>
-                                        🚚 Giảm phí vận chuyển (Freeship)
-                                    </option>
-                                </Field>
-                            </div>
-                        </div>
-
-                        {/* 3. Khung Giá Trị & Mức Chiết Khấu */}
-                        <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50/40 via-indigo-50/20 to-slate-50/50 p-4 space-y-3.5">
-                            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-sky-800 border-b border-sky-100/80 pb-2">
-                                <DollarOutlined className="text-sky-600" />
-                                <span>Cấu Hình Giá Trị Khuyến Mãi</span>
-                            </div>
+                            {/* 3. Khung Giá Trị & Mức Chiết Khấu */}
+                            <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50/40 via-indigo-50/20 to-slate-50/50 p-4 space-y-3.5">
+                                <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-sky-800 border-b border-sky-100/80 pb-2">
+                                    <DollarOutlined className="text-sky-600" />
+                                    <span>Cấu Hình Giá Trị Khuyến Mãi</span>
+                                </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
@@ -301,6 +369,15 @@ export default function VoucherFormModal({
                                     <Field
                                         as="select"
                                         name="discountType"
+                                        onChange={(e) => {
+                                            const newType = e.target.value
+                                            setFieldValue('discountType', newType)
+                                            if (newType === DiscountType.PERCENTAGE && Number(values.discountValue) > 100) {
+                                                setFieldValue('discountValue', 10)
+                                            } else if (newType === DiscountType.FIXED && Number(values.discountValue) <= 100) {
+                                                setFieldValue('discountValue', 15000)
+                                            }
+                                        }}
                                         className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-800 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-200 cursor-pointer"
                                     >
                                         <option value={DiscountType.FIXED}>💵 Số tiền cố định (VNĐ)</option>
@@ -346,6 +423,9 @@ export default function VoucherFormModal({
                                             đ
                                         </span>
                                     </div>
+                                    {touched.minOrderValue && errors.minOrderValue && (
+                                        <p className="mt-1 text-xs font-medium text-red-500">{errors.minOrderValue}</p>
+                                    )}
                                 </div>
 
                                 <div>
@@ -364,6 +444,9 @@ export default function VoucherFormModal({
                                             đ
                                         </span>
                                     </div>
+                                    {touched.maxDiscountAmount && errors.maxDiscountAmount && (
+                                        <p className="mt-1 text-xs font-medium text-red-500">{errors.maxDiscountAmount}</p>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -664,14 +747,15 @@ export default function VoucherFormModal({
                                 )}
                             </div>
                         )}
+                        </div>
 
-                        {/* Footer Buttons */}
-                        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                        {/* Footer Buttons (Cố định ở đáy) */}
+                        <div className="flex items-center justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                             <button
                                 type="button"
                                 onClick={onClose}
                                 disabled={submitting}
-                                className="rounded-2xl border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                                className="rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
                             >
                                 Hủy Bỏ
                             </button>

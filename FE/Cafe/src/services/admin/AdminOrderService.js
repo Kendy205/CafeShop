@@ -31,6 +31,12 @@ export class AdminOrderService extends BaseServices {
      */
     getUserCompletedOrders = (userId, params = {}) => 
         this.get(`${this.basePath}/user/${userId}/completed`, { params, __skipGlobalLoading: true })
+
+    /**
+     * Lấy lịch sử thay đổi trạng thái đơn hàng (Audit Log)
+     * @param {number|string} orderId
+     */
+    getOrderHistory = (orderId) => this.get(`${this.basePath}/${orderId}/history`)
 }
 
 export const adminOrderService = new AdminOrderService()

@@ -26,18 +26,18 @@ namespace CafeShop.Services.Services
 
         public async Task<IEnumerable<Topping>> GetAllAsync()
         {
-            return await _unitOfWork.Topping.GetAllAsync(t => t.IsAvailable);
+            return await _unitOfWork.Topping.GetAllAsync(t => t.IsAvailable && !t.IsDeleted);
         }
 
         public async Task<Topping> GetByIdAsync(int id)
         {
-            return await _unitOfWork.Topping.GetFirstOrDefaultAsync(p=>p.ToppingId==id);
+            return await _unitOfWork.Topping.GetFirstOrDefaultAsync(p => p.ToppingId == id && !p.IsDeleted);
         }
 
         public async Task<List<ToppingDto>> GetAllToppingsAsync(bool onlyAvailable = true)
         {
             var toppings = await _unitOfWork.Topping.GetAllAsync(
-                filter: t => !onlyAvailable || t.IsAvailable
+                filter: t => (!onlyAvailable || t.IsAvailable) && !t.IsDeleted
             );
             return _mapper.Map<List<ToppingDto>>(toppings);
         }

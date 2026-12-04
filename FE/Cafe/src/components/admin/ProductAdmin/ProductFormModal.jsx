@@ -1,6 +1,6 @@
-import { useEffect, useState, useMemo, useCallback } from 'react'
+import { useState, useMemo, useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Button, Checkbox, message, Modal, Select, Upload, Switch } from 'antd'
+import { Button, Checkbox, Modal, Select, Upload, Switch } from 'antd'
 import { PictureOutlined, UploadOutlined, CoffeeOutlined } from '@ant-design/icons'
 import {
     createAdminProduct,
@@ -11,7 +11,7 @@ import AdminModalBanner from '../common/AdminModalBanner'
 import AppButton from '../../common/AppButton'
 import { Formik, Form, Field } from 'formik'
 import * as Yup from 'yup'
-import { AppToast, AppConfirm } from '../../common/AppNotification'
+import { AppToast } from '../../common/AppNotification'
 
 
 const productSchema = Yup.object().shape({
@@ -40,7 +40,13 @@ export default function ProductFormModal({
 }) {
     const dispatch = useDispatch()
     const submitting = useSelector((s) => s.admin.product.submitting)
-    const [previewUrl, setPreviewUrl] = useState('')
+    const [previewUrl, setPreviewUrl] = useState(editingItem?.imageUrl || '')
+    const [prevItem, setPrevItem] = useState(editingItem)
+
+    if (editingItem !== prevItem) {
+        setPrevItem(editingItem)
+        setPreviewUrl(editingItem?.imageUrl || '')
+    }
 
     const initialValues = useMemo(() => {
         const matchedCategory = categories.find((c) => c.name === editingItem?.categoryName)
@@ -50,19 +56,30 @@ export default function ProductFormModal({
             sizesState[ms.sizeId] = { isSelected: false, price: 0, stockQuantity: 0 }
         })
 
+        let computedSizeTotal = 0
+        let hasSizes = false
+
         if (editingItem && editingItem.productSizes) {
             editingItem.productSizes.forEach((ps) => {
+                const stock = Number(ps.stockQuantity) || 0
                 sizesState[ps.sizeId] = {
                     isSelected: true,
                     price: ps.price,
-                    stockQuantity: ps.stockQuantity,
+                    stockQuantity: stock,
                 }
+                computedSizeTotal += stock
+                hasSizes = true
             })
         }
 
         const initialToppingIds = Array.isArray(editingItem?.productToppings)
             ? editingItem.productToppings.map(t => t.toppingId)
             : []
+
+        // Ưu tiên totalStock trả về từ API hoặc computedSizeTotal khi có sizes
+        const resolvedStock = hasSizes
+            ? (editingItem?.totalStock ?? computedSizeTotal)
+            : (editingItem?.totalStock ?? editingItem?.stockQuantity ?? '')
 
         return {
             name: editingItem?.name || '',
@@ -73,7 +90,7 @@ export default function ProductFormModal({
             sizes: sizesState,
             toppingIds: initialToppingIds,
             isAvailable: editingItem?.isAvailable ?? true,
-            stockQuantity: editingItem?.stockQuantity ?? ''
+            stockQuantity: resolvedStock
         }
     }, [editingItem, categories, masterSizes])
 
@@ -90,14 +107,17 @@ export default function ProductFormModal({
         reader.readAsDataURL(file)
     }, [])
 
-    useEffect(() => {
-        if (open) {
-            setPreviewUrl(editingItem?.imageUrl || '')
-        }
-    }, [open, editingItem])
-
     const handleSubmit = async (values) => {
-        const formData = buildProductFormData(values, values.sizes, values.toppingIds)
+        const selectedSizeEntries = Object.entries(values.sizes || {}).filter(([, s]) => s && s.isSelected)
+        const hasSelectedSizes = selectedSizeEntries.length > 0
+        const totalSizeStock = selectedSizeEntries.reduce((sum, [, s]) => sum + (Number(s.stockQuantity) || 0), 0)
+
+        const finalValues = {
+            ...values,
+            stockQuantity: hasSelectedSizes ? totalSizeStock : (values.stockQuantity === '' ? 0 : Number(values.stockQuantity))
+        }
+
+        const formData = buildProductFormData(finalValues, finalValues.sizes, finalValues.toppingIds)
         if (!formData) return
 
         if (editingItem) {
@@ -131,7 +151,7 @@ export default function ProductFormModal({
             onCancel={onClose}
             footer={null}
             centered
-            width={700}
+            width={740}
             destroyOnClose
             className="custom-admin-modal"
             closeIcon={null}
@@ -151,8 +171,13 @@ export default function ProductFormModal({
                 onSubmit={handleSubmit}
             >
                 {({ values, errors, touched, setFieldValue }) => {
+                    const selectedSizeEntries = Object.entries(values.sizes || {}).filter(([, s]) => s && s.isSelected)
+                    const hasSelectedSizes = selectedSizeEntries.length > 0
+                    const totalSizeStock = selectedSizeEntries.reduce((sum, [, s]) => sum + (Number(s.stockQuantity) || 0), 0)
+
                     return (
-                        <Form className="px-6 py-6 space-y-6 max-h-[70vh] overflow-y-auto bg-white custom-scrollbar">
+                        <Form className="flex flex-col bg-white">
+                            <div className="px-5 py-4 space-y-4 max-h-[74vh] overflow-y-auto custom-scrollbar">
                             <div className="flex flex-col items-center justify-center mb-2">
                                 <div className="relative group cursor-pointer mb-2">
                                     <div className="h-32 w-32 overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 transition-all group-hover:border-cyan-500 group-hover:bg-cyan-50">
@@ -233,16 +258,50 @@ export default function ProductFormModal({
                                 </div>
 
                                 <div className="sm:col-span-1">
-                                    <label className="mb-1.5 block text-xs font-black uppercase tracking-wider text-slate-700">
-                                        Tổng Tồn Kho
-                                    </label>
-                                    <Field
-                                        type="number"
-                                        name="stockQuantity"
-                                        placeholder="VD: 100"
-                                        className={`custom-admin-input font-mono ${touched.stockQuantity && errors.stockQuantity ? 'custom-admin-input-error' : ''}`}
-                                    />
-                                    {touched.stockQuantity && errors.stockQuantity && <p className="mt-1 text-xs font-medium text-red-500">{errors.stockQuantity}</p>}
+                                    <div className="mb-1.5 flex items-center justify-between gap-1 flex-wrap">
+                                        <label className="block text-xs font-black uppercase tracking-wider text-slate-700">
+                                            Tổng Tồn Kho
+                                        </label>
+                                        {hasSelectedSizes && (
+                                            <span className="text-[10px] font-bold text-cyan-700 bg-cyan-50 px-2 py-0.5 rounded-full border border-cyan-200">
+                                                ⚡ Tự động tính từ các size
+                                            </span>
+                                        )}
+                                    </div>
+                                    <Field name="stockQuantity">
+                                        {({ field }) => (
+                                            <input
+                                                {...field}
+                                                type="number"
+                                                disabled={hasSelectedSizes}
+                                                readOnly={hasSelectedSizes}
+                                                value={hasSelectedSizes ? totalSizeStock : (field.value ?? '')}
+                                                onChange={(e) => {
+                                                    if (!hasSelectedSizes) {
+                                                        field.onChange(e)
+                                                    }
+                                                }}
+                                                placeholder={hasSelectedSizes ? String(totalSizeStock) : "VD: 100"}
+                                                className={`custom-admin-input font-mono ${
+                                                    hasSelectedSizes 
+                                                        ? 'bg-slate-100/90 text-slate-600 font-bold cursor-not-allowed border-slate-200 select-none shadow-inner' 
+                                                        : ''
+                                                } ${touched.stockQuantity && errors.stockQuantity ? 'custom-admin-input-error' : ''}`}
+                                            />
+                                        )}
+                                    </Field>
+                                    {hasSelectedSizes ? (
+                                        <p className="mt-1 text-[11px] text-slate-500 font-medium">
+                                            Tổng = {selectedSizeEntries.map(([id, s]) => {
+                                                const sizeObj = masterSizes.find(ms => String(ms.sizeId) === String(id))
+                                                return `${sizeObj ? `Size ${sizeObj.name}` : `Size #${id}`}: ${s.stockQuantity || 0}`
+                                            }).join(' + ')} ({totalSizeStock} món)
+                                        </p>
+                                    ) : (
+                                        touched.stockQuantity && errors.stockQuantity && (
+                                            <p className="mt-1 text-xs font-medium text-red-500">{errors.stockQuantity}</p>
+                                        )
+                                    )}
                                 </div>
 
                                 <div className="sm:col-span-1">
@@ -355,8 +414,9 @@ export default function ProductFormModal({
                                     Vui lòng kiểm tra lại các trường thông tin: {Object.values(errors).join(', ')}
                                 </div>
                             )}
+                            </div>
 
-                            <div className="flex justify-end gap-3 pt-6 border-t border-slate-100">
+                            <div className="flex justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                                 <AppButton type="button" variant="ghost" onClick={onClose}>
                                     Hủy bỏ
                                 </AppButton>

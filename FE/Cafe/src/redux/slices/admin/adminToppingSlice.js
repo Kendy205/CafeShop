@@ -4,6 +4,7 @@ import {
     createAdminTopping,
     updateAdminTopping,
     toggleToppingAvailability,
+    deleteAdminTopping,
 } from '../../actions/admin/adminToppingAction'
 
 const initialState = {
@@ -78,6 +79,19 @@ const adminToppingSlice = createSlice({
                 }
             })
             .addCase(toggleToppingAvailability.rejected, (state, action) => {
+                state.submitting = false
+                state.error = action.payload
+            })
+            // Delete
+            .addCase(deleteAdminTopping.pending, (state) => {
+                state.submitting = true
+                state.error = null
+            })
+            .addCase(deleteAdminTopping.fulfilled, (state, action) => {
+                state.submitting = false
+                state.items = state.items.filter((x) => x.toppingId !== action.payload)
+            })
+            .addCase(deleteAdminTopping.rejected, (state, action) => {
                 state.submitting = false
                 state.error = action.payload
             })

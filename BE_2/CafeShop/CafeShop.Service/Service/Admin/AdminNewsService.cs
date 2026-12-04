@@ -119,7 +119,7 @@ namespace CafeShop.Service.Service.Admin
             string? imageUrl = null;
             if (request.ImageFile != null)
             {
-                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile);
+                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile, subFolder: "news");
                 if (uploadResult.Error != null)
                     throw new Exception(uploadResult.Error.Message);
                 imageUrl = uploadResult.SecureUrl.ToString();
@@ -162,7 +162,7 @@ namespace CafeShop.Service.Service.Admin
 
             if (request.ImageFile != null)
             {
-                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile);
+                var uploadResult = await _photoService.AddPhotoAsync(request.ImageFile, subFolder: "news");
                 if (uploadResult.Error != null)
                     throw new Exception(uploadResult.Error.Message);
                 news.ImageUrl = uploadResult.SecureUrl.ToString();

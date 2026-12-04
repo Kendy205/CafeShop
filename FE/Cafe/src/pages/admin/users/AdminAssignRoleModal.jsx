@@ -57,7 +57,7 @@ export default function AdminAssignRoleModal({ visible, onClose, assigningUser, 
             onCancel={onClose}
             footer={null}
             closeIcon={false}
-            width={500}
+            width={520}
             centered
             destroyOnClose
             styles={{
@@ -71,23 +71,23 @@ export default function AdminAssignRoleModal({ visible, onClose, assigningUser, 
             }}
         >
             {/* Header Banner */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 px-6 py-5 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-sky-950 to-indigo-950 px-5 py-4 text-white">
                 <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-sky-500/20 blur-3xl pointer-events-none" />
                 <div className="absolute left-1/3 -bottom-10 h-32 w-32 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none" />
                 
                 <div className="relative z-10 flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30">
-                            <SafetyCertificateOutlined className="text-2xl" />
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-sky-500 to-indigo-600 text-white shadow-lg shadow-sky-500/30">
+                            <SafetyCertificateOutlined className="text-xl" />
                         </div>
                         <div>
-                            <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-300">
+                            <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-400/30 bg-sky-500/20 px-2.5 py-0.5 text-[10px] font-bold text-sky-300">
                                 <span>Ủy Quyền</span>
                             </div>
-                            <h3 className="mt-1 text-lg font-black tracking-tight text-white">
+                            <h3 className="mt-0.5 text-base sm:text-lg font-black tracking-tight text-white">
                                 Phân Quyền Vai Trò
                             </h3>
-                            <p className="text-xs text-sky-200/80">
+                            <p className="text-[11px] text-sky-200/80">
                                 Cấp quyền hạn truy cập cho tài khoản.
                             </p>
                         </div>
@@ -103,30 +103,33 @@ export default function AdminAssignRoleModal({ visible, onClose, assigningUser, 
                 </div>
             </div>
 
-            <div className="px-6 py-5 bg-white space-y-4">
-                <div className="text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                    Đang phân quyền cho tài khoản: <strong className="text-sky-600">@{assigningUser?.username}</strong> ({assigningUser?.fullName})
+            <div className="flex flex-col bg-white">
+                <div className="px-5 py-4 space-y-3.5">
+                    <div className="text-xs sm:text-sm text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        Đang phân quyền cho tài khoản: <strong className="text-sky-600">@{assigningUser?.username}</strong> ({assigningUser?.fullName})
+                    </div>
+                    <Form form={form} layout="vertical">
+                        <Form.Item
+                            name="roleIds"
+                            label={<span className="text-xs font-bold text-slate-500 uppercase">Vai trò được cấp</span>}
+                            rules={[{ required: true, message: 'Vui lòng chọn ít nhất 1 vai trò' }]}
+                        >
+                            <Select 
+                                mode="multiple" 
+                                placeholder="Chọn vai trò"
+                                className="rounded-xl w-full"
+                                options={roles.map(r => ({ label: r.name, value: r.roleId || r.id }))}
+                            />
+                        </Form.Item>
+                    </Form>
                 </div>
-                <Form form={form} layout="vertical">
-                <Form.Item
-                    name="roleIds"
-                    label={<span className="text-xs font-bold text-slate-500 uppercase">Vai trò được cấp</span>}
-                    rules={[{ required: true, message: 'Vui lòng chọn ít nhất 1 vai trò' }]}
-                >
-                    <Select 
-                        mode="multiple" 
-                        placeholder="Chọn vai trò"
-                        className="rounded-xl w-full"
-                        options={roles.map(r => ({ label: r.name, value: r.roleId || r.id }))}
-                    />
-                </Form.Item>
 
-                <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                     <button
                         type="button"
                         onClick={onClose}
                         disabled={submitting}
-                        className="rounded-2xl border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                        className="rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
                     >
                         Hủy
                     </button>
@@ -140,10 +143,9 @@ export default function AdminAssignRoleModal({ visible, onClose, assigningUser, 
                                 : 'bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 shadow-sky-500/30 active:scale-95'
                         }`}
                     >
-                        Lưu quyền
+                        {submitting ? 'Đang lưu...' : 'Lưu quyền'}
                     </button>
                 </div>
-            </Form>
             </div>
         </Modal>
     )

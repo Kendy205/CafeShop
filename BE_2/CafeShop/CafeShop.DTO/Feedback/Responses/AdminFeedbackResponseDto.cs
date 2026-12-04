@@ -26,11 +26,11 @@ namespace CafeShop.DTO.Feedback.Responses
 
         public bool HasImages { get; set; }
         public bool IsReplied { get; set; }
+        public List<string> Images { get; set; } = new List<string>();
     }
 
     public class AdminFeedbackDetailResponseDto : AdminFeedbackResponseDto
     {
-        public List<string> Images { get; set; } = new List<string>();
         public FeedbackReplyDto? AdminReply { get; set; }
     }
 }

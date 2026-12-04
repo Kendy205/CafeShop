@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { message, Modal, Space, Button } from 'antd'
+import { Modal } from 'antd'
 import AdminTooltip from '../../../components/admin/common/AdminTooltip'
 import { EditOutlined, DeleteOutlined, PlusOutlined, ColumnWidthOutlined } from '@ant-design/icons'
 import {
@@ -9,7 +9,6 @@ import {
     updateAdminSize,
     deleteAdminSize,
 } from '../../../redux/actions/admin/adminSizeAction'
-import AdminPageBanner from '../../../components/admin/common/AdminPageBanner'
 import AdminTable from '../../../components/admin/common/AdminTable'
 import AdminModalBanner from '../../../components/admin/common/AdminModalBanner'
 import AppButton from '../../../components/common/AppButton'
@@ -96,9 +95,11 @@ export default function AdminSizePage() {
     const filteredItems = items.filter(size => size.name.toLowerCase().includes(searchText.toLowerCase()))
     const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize)
     
-    useEffect(() => {
+    const [prevSearch, setPrevSearch] = useState(searchText)
+    if (searchText !== prevSearch) {
+        setPrevSearch(searchText)
         setCurrentPage(1)
-    }, [searchText])
+    }
 
     const columns = [
         {
@@ -189,7 +190,7 @@ export default function AdminSizePage() {
                 onCancel={closeModal}
                 footer={null}
                 centered
-                width={450}
+                width={480}
                 destroyOnClose
                 className="custom-admin-modal"
                 closeIcon={null}
@@ -211,23 +212,24 @@ export default function AdminSizePage() {
                     onSubmit={handleSubmit}
                 >
                     {({ errors, touched }) => (
-                        <Form className="px-6 py-6 space-y-5 bg-white">
-                            <div>
-                                <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
-                                    Tên kích cỡ <span className="text-red-500">*</span>
-                                </label>
-                                <Field
-                                    name="name"
-                                    placeholder="VD: S, M, L, XL..."
-                                    className={`custom-admin-input ${touched.name && errors.name ? 'custom-admin-input-error' : ''}`}
-                                />
-                                {touched.name && errors.name && (
-                                    <p className="mt-1 text-xs font-medium text-red-500">{errors.name}</p>
-                                )}
+                        <Form className="flex flex-col bg-white">
+                            <div className="px-5 py-4 space-y-3.5">
+                                <div>
+                                    <label className="block text-xs font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                                        Tên kích cỡ <span className="text-red-500">*</span>
+                                    </label>
+                                    <Field
+                                        name="name"
+                                        placeholder="VD: S, M, L, XL..."
+                                        className={`custom-admin-input ${touched.name && errors.name ? 'custom-admin-input-error' : ''}`}
+                                    />
+                                    {touched.name && errors.name && (
+                                        <p className="mt-1 text-xs font-medium text-red-500">{errors.name}</p>
+                                    )}
+                                </div>
                             </div>
 
-
-                            <div className="flex justify-end gap-3 pt-6 mt-2">
+                            <div className="flex justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                                 <AppButton type="button" variant="ghost" onClick={closeModal}>
                                     Hủy bỏ
                                 </AppButton>

@@ -36,7 +36,7 @@ export default function CancelReasonModal({ orderId, onConfirm, onClose, isLoadi
         >
             <div className="w-full max-w-md rounded-3xl bg-white shadow-2xl border border-slate-200/80 overflow-hidden">
                 {/* Header */}
-                <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-rose-50/60">
+                <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-100 bg-rose-50/60">
                     <div>
                         <h3 className="text-base font-black text-slate-800">Hủy đơn hàng #{orderId}</h3>
                         <p className="text-xs text-slate-500 mt-0.5">Nhập lý do để thông báo đến khách hàng</p>
@@ -50,7 +50,7 @@ export default function CancelReasonModal({ orderId, onConfirm, onClose, isLoadi
                 </div>
 
                 {/* Body */}
-                <div className="px-6 py-5 space-y-3">
+                <div className="px-5 py-4 space-y-3">
                     <label className="block text-xs font-bold text-slate-600 uppercase tracking-wide">
                         Lý do hủy <span className="text-rose-500">*</span>
                     </label>
@@ -73,7 +73,7 @@ export default function CancelReasonModal({ orderId, onConfirm, onClose, isLoadi
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-slate-100 bg-slate-50/50">
+                <div className="flex items-center justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/50">
                     <button
                         type="button"
                         onClick={onClose}

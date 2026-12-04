@@ -17,8 +17,10 @@ namespace CafeShop.DTO.Order.Responses
         public string CurrentStatus { get; set; } = string.Empty;
         public string PaymentMethod { get; set; } = string.Empty;
         public string PaymentStatus { get; set; } = CafeShop.Uitls.PaymentStatusConstants.Unpaid;
+        public DateTime? PaidAt { get; set; }
         public string? PaymentUrl { get; set; }
         public string? Note { get; set; }
+        public string? CancelReason { get; set; }
         public int? VoucherId { get; set; }
         public decimal SubTotal { get; set; }
         public decimal OrderDiscount { get; set; }
@@ -26,5 +28,6 @@ namespace CafeShop.DTO.Order.Responses
         public decimal TotalAmount { get; set; }
 
         public List<OrderDetailDto> Items { get; set; } = new();
+        public List<OrderTimelineDto> Timeline { get; set; } = new();
     }
 }

@@ -32,9 +32,37 @@ export const replyToFeedback = createAsyncThunk(
     async ({ id, replyContent }, { rejectWithValue }) => {
         try {
             const response = await adminFeedbackService.replyFeedback(id, replyContent)
-            return { id, data: unwrapApi(response) } 
+            unwrapApi(response)
+            return { id, replyContent }
         } catch (error) {
             return rejectWithValue(pickErrorMessage(error, 'Lỗi trả lời đánh giá'))
         }
     }
 )
+
+export const deleteReply = createAsyncThunk(
+    'adminFeedback/deleteReply',
+    async (id, { rejectWithValue }) => {
+        try {
+            const response = await adminFeedbackService.deleteReply(id)
+            unwrapApi(response)
+            return id
+        } catch (error) {
+            return rejectWithValue(pickErrorMessage(error, 'Lỗi xóa phản hồi đánh giá'))
+        }
+    }
+)
+
+export const deleteFeedback = createAsyncThunk(
+    'adminFeedback/deleteFeedback',
+    async (id, { rejectWithValue }) => {
+        try {
+            const response = await adminFeedbackService.deleteFeedback(id)
+            unwrapApi(response)
+            return id
+        } catch (error) {
+            return rejectWithValue(pickErrorMessage(error, 'Lỗi xóa đánh giá'))
+        }
+    }
+)
+

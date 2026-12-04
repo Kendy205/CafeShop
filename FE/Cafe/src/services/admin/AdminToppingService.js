@@ -20,6 +20,8 @@ class AdminToppingService extends BaseServices {
         })
 
     toggleAvailability = (id) => this.patch(`${this.basePath}/${id}/toggle-availability`)
+
+    deleteTopping = (id) => this.delete(`${this.basePath}/${id}`)
 }
 
 export const adminToppingService = new AdminToppingService()

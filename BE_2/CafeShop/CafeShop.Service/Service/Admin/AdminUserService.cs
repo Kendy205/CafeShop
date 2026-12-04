@@ -152,14 +152,14 @@ namespace CafeShop.Service.Service.Admin
             // 3. Xử lý tải lên ảnh đại diện mới qua Cloudinary
             if (dto.AvatarFile != null && dto.AvatarFile.Length > 0)
             {
-                var uploadResult = await _photoService.AddPhotoAsync(dto.AvatarFile);
+                var uploadResult = await _photoService.AddPhotoAsync(dto.AvatarFile, subFolder: "users", publicId: $"avatar_user_{id}");
                 if (uploadResult.Error != null)
                 {
                     throw new ArgumentException($"Lỗi tải ảnh đại diện lên hệ thống: {uploadResult.Error.Message}");
                 }
 
                 // Xóa ảnh cũ trên Cloudinary nếu đã tồn tại
-                if (!string.IsNullOrEmpty(user.AvatarPublicId))
+                if (!string.IsNullOrEmpty(user.AvatarPublicId) && user.AvatarPublicId != uploadResult.PublicId)
                 {
                     await _photoService.DeletePhotoAsync(user.AvatarPublicId);
                 }

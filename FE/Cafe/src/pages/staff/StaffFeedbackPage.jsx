@@ -1,11 +1,14 @@
 import { useEffect, useState, useCallback } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { Rate, Modal, Input, Image, Select, Button, Avatar } from 'antd'
+import { Rate, Modal, Input, Image, Select, Button, Avatar, Popconfirm } from 'antd'
 import {
     fetchAllFeedbacks,
     replyToFeedback,
     toggleFeedbackVisibility,
+    deleteReply,
 } from '../../redux/actions/admin/adminFeedbackAction'
+import { adminProductService } from '../../services/admin/AdminProductService'
+import { unwrapApi } from '../../utils/helpers/api'
 import { AppToast } from '../../components/common/AppNotification'
 import AppPagination from '../../components/common/AppPagination'
 import dayjs from 'dayjs'
@@ -20,7 +23,7 @@ import {
     EyeInvisibleOutlined,
     ShoppingOutlined,
     PictureOutlined,
-    CheckCircleOutlined,
+    DeleteOutlined,
 } from '@ant-design/icons'
 
 export default function StaffFeedbackPage() {
@@ -29,13 +32,46 @@ export default function StaffFeedbackPage() {
         (s) => s.admin.feedback
     )
 
+    // Filters matching Backend Specification
+    const [productIdFilter, setProductIdFilter] = useState(null)
     const [ratingFilter, setRatingFilter] = useState(null)
     const [hasImagesFilter, setHasImagesFilter] = useState(null)
+    const [isVisibleFilter, setIsVisibleFilter] = useState(null)
+    const [isRepliedFilter, setIsRepliedFilter] = useState(null)
+    const [sortByFilter, setSortByFilter] = useState('newest')
+
+    // Product options for filter
+    const [productList, setProductList] = useState([])
+    const [loadingProducts, setLoadingProducts] = useState(false)
+
     const [replyModalOpen, setReplyModalOpen] = useState(false)
     const [selectedFeedback, setSelectedFeedback] = useState(null)
     const [replyText, setReplyText] = useState('')
     const [submittingReply, setSubmittingReply] = useState(false)
     const [togglingId, setTogglingId] = useState(null)
+
+    useEffect(() => {
+        let isMounted = true
+        const fetchProducts = async () => {
+            try {
+                setLoadingProducts(true)
+                const res = await adminProductService.getProducts({ pageNumber: 1, pageSize: 100 })
+                const data = unwrapApi(res)
+                const items = data?.items || (Array.isArray(data) ? data : [])
+                if (isMounted) {
+                    setProductList(items)
+                }
+            } catch {
+                // Non-blocking
+            } finally {
+                if (isMounted) setLoadingProducts(false)
+            }
+        }
+        fetchProducts()
+        return () => {
+            isMounted = false
+        }
+    }, [])
 
     const loadData = useCallback(
         (p = 1) => {
@@ -43,12 +79,16 @@ export default function StaffFeedbackPage() {
                 fetchAllFeedbacks({
                     pageNumber: p,
                     pageSize: 10,
+                    productId: productIdFilter || undefined,
                     rating: ratingFilter,
                     hasImages: hasImagesFilter,
+                    isVisible: isVisibleFilter,
+                    isReplied: isRepliedFilter,
+                    sortBy: sortByFilter,
                 })
             )
         },
-        [dispatch, ratingFilter, hasImagesFilter]
+        [dispatch, productIdFilter, ratingFilter, hasImagesFilter, isVisibleFilter, isRepliedFilter, sortByFilter]
     )
 
     useEffect(() => {
@@ -89,6 +129,18 @@ export default function StaffFeedbackPage() {
         }
     }
 
+    const handleDeleteReply = async (id) => {
+        const res = await dispatch(deleteReply(id))
+        if (deleteReply.fulfilled.match(res)) {
+            AppToast.success('Đã xóa phản hồi của quán thành công!')
+            if (replyModalOpen && selectedFeedback?.feedbackId === id) {
+                setReplyModalOpen(false)
+                setSelectedFeedback(null)
+            }
+            loadData(page)
+        }
+    }
+
     const handleToggleVisibility = async (id, currentVisible) => {
         try {
             setTogglingId(id)
@@ -101,6 +153,23 @@ export default function StaffFeedbackPage() {
         } finally {
             setTogglingId(null)
         }
+    }
+
+    const hasActiveFilters =
+        productIdFilter !== null ||
+        ratingFilter !== null ||
+        hasImagesFilter !== null ||
+        isVisibleFilter !== null ||
+        isRepliedFilter !== null ||
+        sortByFilter !== 'newest'
+
+    const handleResetFilters = () => {
+        setProductIdFilter(null)
+        setRatingFilter(null)
+        setHasImagesFilter(null)
+        setIsVisibleFilter(null)
+        setIsRepliedFilter(null)
+        setSortByFilter('newest')
     }
 
     return (
@@ -128,36 +197,112 @@ export default function StaffFeedbackPage() {
                         Theo dõi nhận xét của khách đặt online, xem hình ảnh thực tế và gửi phản hồi chăm sóc khách hàng
                     </p>
                 </div>
+            </div>
 
-                {/* Filter Controls (Apple style) */}
+            {/* Filter Controls (Apple style) */}
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-white/80 backdrop-blur-xl p-4 rounded-[24px] border border-black/[0.05] shadow-apple">
                 <div className="flex flex-wrap items-center gap-2.5">
+                    {/* Product Filter */}
+                    <Select
+                        placeholder="Lọc theo món"
+                        allowClear
+                        showSearch
+                        optionFilterProp="label"
+                        loading={loadingProducts}
+                        value={productIdFilter || undefined}
+                        onChange={(val) => setProductIdFilter(val ?? null)}
+                        className="apple-select min-w-[200px]"
+                        popupClassName="apple-select-dropdown"
+                        options={productList.map((p) => ({
+                            value: p.productId,
+                            label: `${p.name} (SP #${p.productId})`,
+                        }))}
+                    />
+
+                    {/* Rating Filter */}
                     <Select
                         placeholder="Lọc số sao"
                         allowClear
                         value={ratingFilter}
                         onChange={(val) => setRatingFilter(val)}
-                        className="w-36 h-10"
+                        className="apple-select min-w-[130px]"
+                        popupClassName="apple-select-dropdown"
                         options={[
-                            { value: 5, label: '⭐⭐⭐⭐⭐ 5 Sao' },
-                            { value: 4, label: '⭐⭐⭐⭐ 4 Sao' },
-                            { value: 3, label: '⭐⭐⭐ 3 Sao' },
-                            { value: 2, label: '⭐⭐ 2 Sao' },
-                            { value: 1, label: '⭐ 1 Sao' },
+                            { value: 5, label: '5 sao' },
+                            { value: 4, label: '4 sao' },
+                            { value: 3, label: '3 sao' },
+                            { value: 2, label: '2 sao' },
+                            { value: 1, label: '1 sao' },
                         ]}
                     />
 
+                    {/* Images Filter */}
                     <Select
-                        placeholder="Hình ảnh đính kèm"
+                        placeholder="Hình ảnh"
                         allowClear
                         value={hasImagesFilter}
                         onChange={(val) => setHasImagesFilter(val)}
-                        className="w-40 h-10"
+                        className="apple-select min-w-[145px]"
+                        popupClassName="apple-select-dropdown"
                         options={[
-                            { value: true, label: '📸 Có hình ảnh' },
-                            { value: false, label: '📝 Chỉ có chữ' },
+                            { value: true, label: 'Có ảnh đính kèm' },
+                            { value: false, label: 'Không có ảnh' },
+                        ]}
+                    />
+
+                    {/* Visibility Filter */}
+                    <Select
+                        placeholder="Hiển thị"
+                        allowClear
+                        value={isVisibleFilter}
+                        onChange={(val) => setIsVisibleFilter(val)}
+                        className="apple-select min-w-[145px]"
+                        popupClassName="apple-select-dropdown"
+                        options={[
+                            { value: true, label: 'Đang hiển thị' },
+                            { value: false, label: 'Đang bị ẩn' },
+                        ]}
+                    />
+
+                    {/* Replied Filter */}
+                    <Select
+                        placeholder="Phản hồi"
+                        allowClear
+                        value={isRepliedFilter}
+                        onChange={(val) => setIsRepliedFilter(val)}
+                        className="apple-select min-w-[150px]"
+                        popupClassName="apple-select-dropdown"
+                        options={[
+                            { value: true, label: 'Đã phản hồi' },
+                            { value: false, label: 'Chưa phản hồi' },
+                        ]}
+                    />
+
+                    {/* Sort Filter */}
+                    <Select
+                        placeholder="Sắp xếp theo"
+                        value={sortByFilter}
+                        onChange={(val) => setSortByFilter(val || 'newest')}
+                        className="apple-select min-w-[165px]"
+                        popupClassName="apple-select-dropdown"
+                        options={[
+                            { value: 'newest', label: 'Mới nhất' },
+                            { value: 'oldest', label: 'Cũ nhất' },
+                            { value: 'highest', label: 'Đánh giá cao nhất' },
+                            { value: 'lowest', label: 'Đánh giá thấp nhất' },
                         ]}
                     />
                 </div>
+
+                {hasActiveFilters && (
+                    <button
+                        type="button"
+                        onClick={handleResetFilters}
+                        className="h-[38px] px-3.5 rounded-[16px] text-xs font-semibold text-[#86868B] hover:text-[#1D1D1F] hover:bg-black/[0.05] transition-all cursor-pointer"
+                    >
+                        Đặt lại bộ lọc
+                    </button>
+                )}
             </div>
 
             {/* List of Feedback Cards */}
@@ -285,9 +430,14 @@ export default function StaffFeedbackPage() {
                                                 )}
                                             </div>
                                             {fb.productId && (
-                                                <div className="text-[11px] text-[#86868B] font-medium mt-0.5">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setProductIdFilter(fb.productId)}
+                                                    className="text-[11px] text-[#86868B] hover:text-[#0071E3] font-medium mt-0.5 cursor-pointer hover:underline text-left block"
+                                                    title="Bấm để lọc theo món này"
+                                                >
                                                     Mã món: #{fb.productId}
-                                                </div>
+                                                </button>
                                             )}
                                         </div>
                                     </div>
@@ -331,31 +481,25 @@ export default function StaffFeedbackPage() {
                                     </div>
 
                                     {/* Attached Customer Photos */}
-                                    {((fb.images && fb.images.length > 0) || fb.hasImages) && (
+                                    {fb.images && fb.images.length > 0 && (
                                         <div className="pt-1">
                                             <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] mb-2">
                                                 <PictureOutlined className="text-amber-500" />
-                                                <span>Hình ảnh thực tế đính kèm:</span>
+                                                <span>Hình ảnh thực tế đính kèm ({fb.images.length}):</span>
                                             </div>
-                                            {fb.images && fb.images.length > 0 ? (
-                                                <div className="flex items-center gap-2 flex-wrap">
-                                                    <Image.PreviewGroup>
-                                                        {fb.images.map((img, idx) => (
-                                                            <Image
-                                                                key={idx}
-                                                                src={img}
-                                                                width={68}
-                                                                height={68}
-                                                                className="object-cover rounded-[14px] border border-black/[0.06] hover:scale-105 transition-transform shadow-2xs"
-                                                            />
-                                                        ))}
-                                                    </Image.PreviewGroup>
-                                                </div>
-                                            ) : (
-                                                <span className="text-xs text-[#86868B] italic">
-                                                    (Đánh giá có đính kèm ảnh)
-                                                </span>
-                                            )}
+                                            <div className="flex items-center gap-2 flex-wrap">
+                                                <Image.PreviewGroup>
+                                                    {fb.images.map((img, idx) => (
+                                                        <Image
+                                                            key={idx}
+                                                            src={img}
+                                                            width={68}
+                                                            height={68}
+                                                            className="object-cover rounded-[14px] border border-black/[0.06] hover:scale-105 transition-transform shadow-2xs"
+                                                        />
+                                                    ))}
+                                                </Image.PreviewGroup>
+                                            </div>
                                         </div>
                                     )}
 
@@ -407,19 +551,41 @@ export default function StaffFeedbackPage() {
                                         </button>
                                     </div>
 
-                                    {/* Right: Reply button */}
-                                    <button
-                                        type="button"
-                                        onClick={() => handleOpenReply(fb)}
-                                        className={`inline-flex items-center gap-2 px-4 py-2 rounded-[14px] text-xs font-bold transition-all active:scale-[0.97] cursor-pointer ${
-                                            hasReply
-                                                ? 'bg-black/[0.05] hover:bg-black/[0.08] text-[#1D1D1F]'
-                                                : 'bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-[0_2px_10px_rgba(0,113,227,0.25)]'
-                                        }`}
-                                    >
-                                        <MessageOutlined />
-                                        <span>{hasReply ? 'Sửa câu trả lời' : 'Gửi phản hồi'}</span>
-                                    </button>
+                                    {/* Right: Reply & Delete Reply button */}
+                                    <div className="flex items-center gap-2">
+                                        {hasReply && (
+                                            <Popconfirm
+                                                title="Xóa phản hồi của quán?"
+                                                description="Nội dung phản hồi sẽ bị gỡ bỏ khỏi đánh giá này."
+                                                okText="Xác nhận xóa"
+                                                cancelText="Hủy"
+                                                okButtonProps={{ danger: true }}
+                                                onConfirm={() => handleDeleteReply(fb.feedbackId)}
+                                            >
+                                                <button
+                                                    type="button"
+                                                    disabled={actionLoading}
+                                                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[14px] text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 transition-all cursor-pointer"
+                                                >
+                                                    <DeleteOutlined />
+                                                    <span>Xóa lời đáp</span>
+                                                </button>
+                                            </Popconfirm>
+                                        )}
+
+                                        <button
+                                            type="button"
+                                            onClick={() => handleOpenReply(fb)}
+                                            className={`inline-flex items-center gap-2 px-4 py-2 rounded-[14px] text-xs font-bold transition-all active:scale-[0.97] cursor-pointer ${
+                                                hasReply
+                                                    ? 'bg-black/[0.05] hover:bg-black/[0.08] text-[#1D1D1F]'
+                                                    : 'bg-[#0071E3] hover:bg-[#0077ED] text-white shadow-[0_2px_10px_rgba(0,113,227,0.25)]'
+                                            }`}
+                                        >
+                                            <MessageOutlined />
+                                            <span>{hasReply ? 'Sửa câu trả lời' : 'Gửi phản hồi'}</span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         )
@@ -486,27 +652,46 @@ export default function StaffFeedbackPage() {
                             value={replyText}
                             onChange={(e) => setReplyText(e.target.value)}
                             placeholder="Cảm ơn quý khách đã ủng hộ quán! Quán rất tiếc về trải nghiệm chưa tốt..."
-                            maxLength={500}
+                            maxLength={1000}
                             showCount
                             className="rounded-[14px]"
                         />
                     </div>
 
-                    <div className="flex justify-end gap-2 pt-2">
-                        <Button
-                            onClick={() => setReplyModalOpen(false)}
-                            className="rounded-[12px] font-semibold"
-                        >
-                            Hủy
-                        </Button>
-                        <Button
-                            type="primary"
-                            loading={submittingReply}
-                            onClick={handleSubmitReply}
-                            className="bg-[#0071E3] hover:bg-[#0077ED] border-none font-bold rounded-[12px]"
-                        >
-                            <SendOutlined /> Gửi phản hồi
-                        </Button>
+                    <div className="flex items-center justify-between pt-2">
+                        <div>
+                            {(selectedFeedback?.isReplied || selectedFeedback?.adminReply?.replyContent) && (
+                                <Popconfirm
+                                    title="Xóa phản hồi này?"
+                                    description="Nội dung phản hồi của quán sẽ bị gỡ bỏ."
+                                    okText="Xác nhận xóa"
+                                    cancelText="Hủy"
+                                    okButtonProps={{ danger: true }}
+                                    onConfirm={() => handleDeleteReply(selectedFeedback.feedbackId)}
+                                >
+                                    <Button danger type="text" className="!text-xs">
+                                        Xóa phản hồi này
+                                    </Button>
+                                </Popconfirm>
+                            )}
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            <Button
+                                onClick={() => setReplyModalOpen(false)}
+                                className="rounded-[12px] font-semibold"
+                            >
+                                Hủy
+                            </Button>
+                            <Button
+                                type="primary"
+                                loading={submittingReply}
+                                onClick={handleSubmitReply}
+                                className="bg-[#0071E3] hover:bg-[#0077ED] border-none font-bold rounded-[12px]"
+                            >
+                                <SendOutlined /> Gửi phản hồi
+                            </Button>
+                        </div>
                     </div>
                 </div>
             </Modal>

@@ -33,6 +33,7 @@ using CafeShop.DTO.Shipping;
 using CafeShop.DTO.Dashboard.Requests;
 using CafeShop.DTO.Dashboard.Responses;
 using CafeShop.Model;
+using CafeShop.Uitls;
 
 namespace CafeShop.Mapper
 {
@@ -45,7 +46,7 @@ namespace CafeShop.Mapper
             // ==========================================
             CreateMap<Product, ProductResponseDto>()
                 .ForMember(dest => dest.ProductSizes, opt => opt.MapFrom(src => src.ProductSizes))
-                .ForMember(dest => dest.ProductToppings, opt => opt.MapFrom(src => src.ProductToppings))
+                .ForMember(dest => dest.ProductToppings, opt => opt.MapFrom(src => src.ProductToppings != null ? src.ProductToppings.Where(pt => pt.Topping == null || !pt.Topping.IsDeleted) : null))
                 .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.Category != null ? src.Category.Name : ""))
                 .ForMember(dest => dest.StockQuantity, opt => opt.MapFrom(src => src.ProductSizes != null && src.ProductSizes.Any() ? (int?)null : src.StockQuantity))
                 .ForMember(dest => dest.TotalFeedbacks, opt => opt.MapFrom(src => src.Feedbacks != null ? src.Feedbacks.Count(f => f.IsVisible) : 0))
@@ -88,7 +89,20 @@ namespace CafeShop.Mapper
                 .ForMember(dest => dest.Items, opt => opt.MapFrom(src => src.OrderDetails))
                 .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.RecipientName) ? src.RecipientName : (src.User != null ? src.User.FullName : "")))
                 .ForMember(dest => dest.UserPhone, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.Phone) ? src.Phone : (src.User != null ? src.User.PhoneNumber : "")))
-                .ForMember(dest => dest.ShippingAddress, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.FullAddress) ? src.FullAddress : (src.Address != null ? src.Address.FullAddress : "")));
+                .ForMember(dest => dest.ShippingAddress, opt => opt.MapFrom(src => !string.IsNullOrEmpty(src.FullAddress) ? src.FullAddress : (src.Address != null ? src.Address.FullAddress : "")))
+                .ForMember(dest => dest.PaidAt, opt => opt.MapFrom(src =>
+                    src.Payments != null && src.Payments.Any(p => p.PaidAt.HasValue)
+                        ? src.Payments.Where(p => p.PaidAt.HasValue).OrderByDescending(p => p.PaidAt).Select(p => p.PaidAt).FirstOrDefault()
+                        : null))
+                .ForMember(dest => dest.Timeline, opt => opt.MapFrom(src =>
+                    src.StatusHistories != null
+                        ? src.StatusHistories.OrderBy(h => h.ChangedAt).Select(h => new OrderTimelineDto
+                        {
+                            Status = h.Status ?? string.Empty,
+                            StatusName = OrderStatus.ToVietnamese(h.Status ?? string.Empty),
+                            ChangedAt = h.ChangedAt
+                        }).ToList()
+                        : new List<OrderTimelineDto>()));
             CreateMap<OrderDetail, OrderDetailDto>()
                 .ForMember(dest => dest.ProductId, opt => opt.MapFrom(src => src.ProductId))
                 .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.Product != null ? src.Product.Name : ""))

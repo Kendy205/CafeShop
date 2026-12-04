@@ -1,4 +1,3 @@
-import React from 'react'
 import { Modal, Select } from 'antd'
 import {
     GiftOutlined,
@@ -54,7 +53,7 @@ export default function AssignVoucherModal({
             footer={null}
             closeIcon={false}
             centered
-            width={620}
+            width={660}
             destroyOnClose
             styles={{
                 content: {
@@ -67,25 +66,25 @@ export default function AssignVoucherModal({
             }}
         >
             {/* Header Banner */}
-            <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-purple-950 to-indigo-950 px-6 py-6 text-white">
+            <div className="relative overflow-hidden bg-gradient-to-r from-slate-900 via-purple-950 to-indigo-950 px-5 py-4 text-white">
                 {/* Background decorative glow effects */}
                 <div className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-purple-500/20 blur-3xl pointer-events-none" />
                 <div className="absolute left-1/2 -bottom-10 h-32 w-32 rounded-full bg-indigo-500/20 blur-2xl pointer-events-none" />
 
                 <div className="relative z-10 flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 text-white shadow-lg shadow-purple-500/30">
-                            <GiftOutlined className="text-2xl" />
+                    <div className="flex items-center gap-3">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-tr from-purple-600 to-pink-500 text-white shadow-lg shadow-purple-500/30">
+                            <GiftOutlined className="text-xl" />
                         </div>
                         <div>
-                            <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/20 px-2.5 py-0.5 text-[11px] font-bold text-purple-300">
+                            <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-400/30 bg-purple-500/20 px-2.5 py-0.5 text-[10px] font-bold text-purple-300">
                                 <CrownOutlined className="text-amber-400" />
                                 <span>Tri Ân Khách Hàng</span>
                             </div>
-                            <h3 className="mt-1 text-lg font-black tracking-tight text-white">
+                            <h3 className="mt-0.5 text-base sm:text-lg font-black tracking-tight text-white">
                                 Tặng Voucher Riêng Cho Khách Hàng
                             </h3>
-                            <p className="text-xs text-purple-200/80">
+                            <p className="text-[11px] text-purple-200/80">
                                 Chỉ định khách hàng nhận mã ưu đãi độc quyền trực tiếp vào ví
                             </p>
                         </div>
@@ -102,7 +101,8 @@ export default function AssignVoucherModal({
                 </div>
             </div>
 
-            <div className="p-6 space-y-5 bg-white">
+            <div className="flex flex-col bg-white">
+                <div className="px-5 py-4 space-y-4 max-h-[72vh] overflow-y-auto">
                 {/* Voucher Ticket Preview Card */}
                 <div className="relative overflow-hidden rounded-2xl border border-purple-200/80 bg-gradient-to-r from-purple-50/60 via-indigo-50/40 to-slate-50 p-4">
                     <div className="flex items-start justify-between gap-3">
@@ -259,14 +259,15 @@ export default function AssignVoucherModal({
                         <strong className="text-purple-700">"Ưu đãi của tôi"</strong> khi đăng nhập và đặt hàng.
                     </div>
                 </div>
+                </div>
 
-                {/* Footer Buttons */}
-                <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-100">
+                {/* Footer Buttons (Cố định ở đáy) */}
+                <div className="flex items-center justify-end gap-3 px-5 py-3.5 border-t border-slate-100 bg-slate-50/60">
                     <button
                         type="button"
                         onClick={onCancel}
                         disabled={submitting}
-                        className="rounded-2xl border border-slate-200 px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
+                        className="rounded-2xl border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-50 transition cursor-pointer"
                     >
                         Hủy Bỏ
                     </button>

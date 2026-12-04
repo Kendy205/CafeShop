@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react'
 import { feedbackService } from '../../services/user/FeedbackService'
+import AppPagination from '../common/AppPagination'
 
 // Helper hiển thị ngôi sao màu vàng
 function StarRatingDisplay({ rating, size = 'sm' }) {
@@ -311,39 +312,17 @@ export default function ProductFeedbackSection({ productId, summary: initialSumm
                 )}
 
                 {/* Phân trang danh sách feedback */}
-                {!loading && totalPages > 1 && (
-                    <div className="mt-6 flex items-center justify-center gap-1.5 pt-2">
-                        <button
-                            type="button"
-                            disabled={page <= 1}
-                            onClick={() => handlePageChange(page - 1)}
-                            className="h-8 w-8 rounded-3xl border border-slate-200 bg-white text-xs font-bold text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                        >
-                            ‹
-                        </button>
-                        {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                            <button
-                                key={n}
-                                type="button"
-                                onClick={() => handlePageChange(n)}
-                                className={`h-8 w-8 rounded-3xl text-xs font-bold transition shadow-2xs ${
-                                    n === page
-                                        ? 'bg-sky-800 text-white'
-                                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                                }`}
-                            >
-                                {n}
-                            </button>
-                        ))}
-                        <button
-                            type="button"
-                            disabled={page >= totalPages}
-                            onClick={() => handlePageChange(page + 1)}
-                            className="h-8 w-8 rounded-3xl border border-slate-200 bg-white text-xs font-bold text-slate-600 shadow-2xs hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition"
-                        >
-                            ›
-                        </button>
-                    </div>
+                {!loading && (
+                    <AppPagination
+                        current={page}
+                        pageSize={pageSize}
+                        total={total}
+                        totalPages={totalPages}
+                        onChange={handlePageChange}
+                        showTotal={false}
+                        border={false}
+                        className="mt-6"
+                    />
                 )}
             </div>
         </section>

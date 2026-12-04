@@ -29,8 +29,16 @@ namespace CafeShop.Service.Service
 
             if (cart == null)
             {
-                throw new ArgumentException("Không tìm thấy giỏ hàng của người dùng!");
-
+                cart = new Cart
+                {
+                    UserId = userId,
+                    Status = CartStatus.Active,
+                    CreatedAt = DateTimeHelper.VietnamNow,
+                    UpdatedAt = DateTimeHelper.VietnamNow,
+                    CartItems = new List<CartItem>()
+                };
+                await _unitOfWork.Cart.AddAsync(cart);
+                await _unitOfWork.SaveAsync();
             }
 
             var response = new CartResponseDto
@@ -94,7 +102,18 @@ namespace CafeShop.Service.Service
         {
             var cart = await _unitOfWork.Cart.GetFirstOrDefaultAsync(c => c.UserId == userId && c.Status == CartStatus.Active, "CartItems.CartItemToppings");
             if (cart == null)
-                throw new ArgumentException("Giỏ hàng không tồn tại!");
+            {
+                cart = new Cart
+                {
+                    UserId = userId,
+                    Status = CartStatus.Active,
+                    CreatedAt = DateTimeHelper.VietnamNow,
+                    UpdatedAt = DateTimeHelper.VietnamNow,
+                    CartItems = new List<CartItem>()
+                };
+                await _unitOfWork.Cart.AddAsync(cart);
+                await _unitOfWork.SaveAsync();
+            }
 
             var product = await _unitOfWork.Product.GetFirstOrDefaultAsync(p => p.ProductId == request.ProductId && !p.IsDeleted);
             if (product == null)
@@ -126,7 +145,7 @@ namespace CafeShop.Service.Service
             if (request.Toppings != null && request.Toppings.Any())
             {
                 var toppingIds = request.Toppings.Select(t => t.ToppingId).Distinct().ToList();
-                var toppingsDict = (await _unitOfWork.Topping.GetAllAsync(t => toppingIds.Contains(t.ToppingId) && t.IsAvailable))
+                var toppingsDict = (await _unitOfWork.Topping.GetAllAsync(t => toppingIds.Contains(t.ToppingId) && t.IsAvailable && !t.IsDeleted))
                     .ToDictionary(t => t.ToppingId);
 
                 foreach (var topSelection in request.Toppings)
