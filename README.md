@@ -155,7 +155,7 @@ Docker Compose sẽ tự động:
 
 ## 🔑 TÀI KHOẢN MẪU ĐỂ ĐĂNG NHẬP & TEST NGAY (SEED DATA)
 
-Sau khi nạp `db-init/02_seed_data_only.sql`, hệ thống có sẵn các tài khoản thử nghiệm (mật khẩu chung: `string123`):
+Sau khi nạp `db-init/02_seed_data_only.sql`, hệ thống có sẵn các tài khoản thử nghiệm (mật khẩu chung: `String123!`):
 
 | Vai trò (Role) | Tên đăng nhập | Email đăng nhập | Mật khẩu | Thông tin chi tiết |
 | :--- | :--- | :--- | :--- | :--- |

@@ -16,7 +16,7 @@
 SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci;
 SET CHARACTER SET utf8mb4;
 
-SET @PasswordHash = '$2a$11$6LkhZj7JWdQLj6lgFlQK9OKrUvbED8y5hHalt4kRDIso4VC2oKD12';
+SET @PasswordHash = '$2a$11$PE.wjZTubC5Z29atVXs1Ruzx/yg2ptzwNXuDP5besoxS3P3vAdsU.';
 
 DELIMITER $$
 
@@ -79,10 +79,10 @@ BEGIN
     (4,  'khach01', @PasswordHash, 'Phạm Ngọc Anh',    '0912000004', 'ngocanh@gmail.com',   1, '2026-02-10 10:00:00'),
     (5,  'khach02', @PasswordHash, 'Vũ Đức Thắng',     '0912000005', 'ducthang@gmail.com',  1, '2026-02-15 11:30:00'),
     (6,  'khach03', @PasswordHash, 'Đỗ Thùy Linh',     '0912000006', 'thuylinh@gmail.com',  1, '2026-03-01 14:00:00'),
-    (7,  'khach04', @PasswordHash, 'Hoàng Gia Huy',    '0912000007', 'giahuy@gmail.com',    1, '2026-03-12 09:45:00'),
-    (8,  'khach05', @PasswordHash, 'Bùi Khánh Vy',     '0912000008', 'khanhvy@gmail.com',   1, '2026-04-02 16:20:00'),
-    (9,  'khach06', @PasswordHash, 'Ngô Thành Long',   '0912000009', 'thanhlong@gmail.com', 1, '2026-04-20 18:10:00'),
-    (10, 'khach07', @PasswordHash, 'Đặng Mai Phương',  '0912000010', 'maiphuong@gmail.com', 1, '2026-05-05 08:30:00');
+    (7,  'khach04', @PasswordHash, 'Hoàng Gia Huy',    '0912000007', 'giahuy@gmail.com',    1, '2026-12-01 09:45:00'),
+    (8,  'khach05', @PasswordHash, 'Bùi Khánh Vy',     '0912000008', 'khanhvy@gmail.com',   1, '2026-12-02 16:20:00'),
+    (9,  'khach06', @PasswordHash, 'Ngô Thành Long',   '0912000009', 'thanhlong@gmail.com', 1, '2026-12-03 18:10:00'),
+    (10, 'khach07', @PasswordHash, 'Đặng Mai Phương',  '0912000010', 'maiphuong@gmail.com', 1, '2026-12-04 08:30:00');
 
     INSERT INTO UserRoles (UserId, RoleId) VALUES
     (1,1),(2,1),(3,2),(4,3),(5,3),(6,3),(7,3),(8,3),(9,3),(10,3);
@@ -162,23 +162,23 @@ BEGIN
     /* =====================  6. VOUCHERS  ===================== */
     INSERT INTO Vouchers (VoucherId, Code, Description, TargetType, ApplyType, DiscountType,
         DiscountValue, MinOrderValue, MaxDiscountAmount, StartDate, EndDate, UsageLimit, UsedCount, IsActive) VALUES
-    (1,  'WELCOME10',  'Giảm 10% đơn hàng, tối đa 30k',   'PUBLIC', 'ORDER',    'PERCENTAGE', 10, 50000,  30000, '2026-01-01', '2026-12-31', 1000, 0,   1),
-    (2,  'GIAM20K',    'Giảm 20k cho đơn từ 100k',        'PUBLIC', 'ORDER',    'FIXED',      20000, 100000, 20000, '2026-01-01', '2026-12-31', 500,  0,   1),
-    (3,  'FREESHIP',   'Giảm 15k phí ship, đơn từ 50k',   'PUBLIC', 'SHIPPING', 'FIXED',      15000, 50000,  15000, '2026-01-01', '2026-12-31', 800,  0,   1),
-    (4,  'SHIP50',     'Giảm 50% phí ship, không giới hạn lượt', 'PUBLIC', 'SHIPPING', 'PERCENTAGE', 50, 0, 10000, '2026-09-01', '2026-12-31', 0,    0,   1),
-    (5,  'WEEKEND15',  'Giảm 15% cuối tuần, đơn từ 80k',  'PUBLIC', 'ORDER',    'PERCENTAGE', 15, 80000,  30000, '2026-09-01', '2026-12-31', 200,  0,   1),
-    (6,  'VIP20',      'VIP20 - Ưu đãi riêng giảm 20%, đơn từ 150k', 'USER', 'ORDER', 'PERCENTAGE', 20, 150000, 50000, '2026-09-01', '2026-12-31', 50, 0, 1),
-    (7,  'BIRTHDAY30', 'BIRTHDAY30 - Quà sinh nhật giảm 30k riêng', 'USER', 'ORDER', 'FIXED',   30000, 0, 30000, '2026-01-01', '2026-12-31', 50,   0,   1),
+    (1,  'WELCOME10',  'Giảm 10% đơn hàng, tối đa 30k',   'PUBLIC', 'ORDER',    'PERCENTAGE', 10, 50000,  30000, '2026-12-01', '2027-12-31', 1000, 0,   1),
+    (2,  'GIAM20K',    'Giảm 20k cho đơn từ 100k',        'PUBLIC', 'ORDER',    'FIXED',      20000, 100000, 20000, '2026-12-01', '2027-12-31', 500,  0,   1),
+    (3,  'FREESHIP',   'Giảm 15k phí ship, đơn từ 50k',   'PUBLIC', 'SHIPPING', 'FIXED',      15000, 50000,  15000, '2026-12-01', '2027-12-31', 800,  0,   1),
+    (4,  'SHIP50',     'Giảm 50% phí ship, không giới hạn lượt', 'PUBLIC', 'SHIPPING', 'PERCENTAGE', 50, 0, 10000, '2026-12-01', '2027-12-31', 0,    0,   1),
+    (5,  'WEEKEND15',  'Giảm 15% cuối tuần, đơn từ 80k',  'PUBLIC', 'ORDER',    'PERCENTAGE', 15, 80000,  30000, '2026-12-01', '2027-12-31', 200,  0,   1),
+    (6,  'VIP20',      'VIP20 - Ưu đãi riêng giảm 20%, đơn từ 150k', 'USER', 'ORDER', 'PERCENTAGE', 20, 150000, 50000, '2026-12-01', '2027-12-31', 50, 0, 1),
+    (7,  'BIRTHDAY30', 'BIRTHDAY30 - Quà sinh nhật giảm 30k riêng', 'USER', 'ORDER', 'FIXED',   30000, 0, 30000, '2026-12-01', '2027-12-31', 50,   0,   1),
     (8,  'TET2025',    'Voucher Tết 2025 (đã hết hạn)',   'PUBLIC', 'ORDER',    'PERCENTAGE', 25, 100000, 40000, '2025-01-15', '2025-02-15', 300,  212, 1),
-    (9,  'HETLUOT',    'Voucher đã hết lượt sử dụng',     'PUBLIC', 'ORDER',    'FIXED',      10000, 50000,  10000, '2026-01-01', '2026-12-31', 100,  100, 1),
-    (10, 'TAMDUNG',    'Voucher đang tạm ngưng',          'PUBLIC', 'ORDER',    'PERCENTAGE', 5, 0,      15000, '2026-01-01', '2026-12-31', 100,  0,   0);
+    (9,  'HETLUOT',    'Voucher đã hết lượt sử dụng',     'PUBLIC', 'ORDER',    'FIXED',      10000, 50000,  10000, '2026-12-01', '2027-12-31', 100,  100, 1),
+    (10, 'TAMDUNG',    'Voucher đang tạm ngưng',          'PUBLIC', 'ORDER',    'PERCENTAGE', 5, 0,      15000, '2026-12-01', '2027-12-31', 100,  0,   0);
 
     -- UserVouchers
     INSERT INTO UserVouchers (UserId, VoucherId, UsageLimitPerUser, UsedCount, AssignedDate) VALUES
-    (4, 6, 1, 0, '2026-09-01 09:00:00'),
-    (5, 6, 1, 0, '2026-09-01 09:00:00'),
-    (6, 7, 1, 0, '2026-09-10 09:00:00'),
-    (8, 7, 1, 0, '2026-09-15 09:00:00');
+    (4, 6, 1, 0, '2026-12-01 09:00:00'),
+    (5, 6, 1, 0, '2026-12-01 09:00:00'),
+    (6, 7, 1, 0, '2026-12-02 09:00:00'),
+    (8, 7, 1, 0, '2026-12-03 09:00:00');
 
     /* =====================  7. ADDRESSES  ===================== */
     INSERT INTO Addresses (AddressId, UserId, RecipientName, Phone, FullAddress, IsDefault, IsDeleted, Latitude, Longitude, CreatedAt) VALUES
@@ -192,9 +192,9 @@ BEGIN
 
     /* =====================  8. CARTS (active)  ===================== */
     INSERT INTO Carts (CartId, UserId, Status, CreatedAt, UpdatedAt) VALUES
-    (1, 4, 'ACTIVE', '2026-09-28 08:00:00', '2026-09-28 08:10:00'),
-    (2, 5, 'ACTIVE', '2026-09-28 09:00:00', '2026-09-28 09:05:00'),
-    (3, 9, 'ACTIVE', '2026-09-28 10:00:00', '2026-09-28 10:00:00');
+    (1, 4, 'ACTIVE', '2026-12-04 08:00:00', '2026-12-04 08:10:00'),
+    (2, 5, 'ACTIVE', '2026-12-04 09:00:00', '2026-12-04 09:05:00'),
+    (3, 9, 'ACTIVE', '2026-12-04 10:00:00', '2026-12-04 10:00:00');
 
     INSERT INTO CartItems (cart_item_id, cart_id, product_id, size_id, quantity, unit_price) VALUES
     (1, 1, 11, 2, 2, (SELECT Price FROM ProductSizes WHERE ProductId = 11 AND SizeId = 2)),   -- Trà sữa trân châu đường đen, size M
@@ -308,7 +308,7 @@ BEGIN
         CASE WHEN num.n % 2 = 0 THEN 1 + (num.n % 6) END             AS ToppingId,
         CASE WHEN num.n % 2 = 0 THEN 1 + (num.n % 2) END             AS ToppingQty,
         1.0 + (num.n % 9) + 0.5                                      AS DistanceKm,
-        DATE_SUB('2026-09-27 18:00:00', INTERVAL num.n * 300 MINUTE) AS OrderDate,
+        DATE_ADD('2026-12-01 08:00:00', INTERVAL num.n * 40 MINUTE) AS OrderDate,
         CASE num.n % 3 WHEN 0 THEN 'COD' WHEN 1 THEN 'MOMO' ELSE 'VNPAY' END AS PaymentMethod
     FROM tmp_numbers num
     JOIN Products p ON p.ProductId = ((num.n - 1) DIV 5) + 1;
